@@ -1,6 +1,6 @@
 # Experience Database Schema
 
-Static directory layout and file schemas for the plain-text, workspace-local **Experience Database**. For discovery, initialization steps, and privacy guardrails, see [`../SKILL.md`](../SKILL.md); for copy-ready starter files, see [`templates.md`](templates.md).
+Static directory layout, file schemas, and Skill Index synchronization rules for the plain-text, workspace-local **Experience Database**. For workflow steps and guardrails, see [`../SKILL.md`](../SKILL.md); for copy-ready templates, see [`templates.md`](templates.md); for probing techniques, see [`interview-guide.md`](interview-guide.md).
 
 ## Directory Layout
 
@@ -78,5 +78,56 @@ Consolidated inventory of skills across the Experience Database.
 
 ### Body Structure
 
-- `## Proven Skills`: Grouped under adaptable `### <Category>` headings (users may rename categories to fit any industry). Each table uses columns `Skill | Proficiency / Notes | Evidence (Experience IDs)`. Experience Entries are the single source of truth for proven skills; initialize tables empty.
-- `## Standalone Skills`: Table with columns `Skill | Proficiency / Notes | Context` for user-maintained skills not tied to a single formal Experience Entry. Preserved untouched during future experience syncs.
+- `## Proven Skills`: Grouped under adaptable `### <Category>` headings (users may rename or add categories to fit any industry). Each table uses columns `Skill | Proficiency / Notes | Evidence (Experience IDs)`. Experience Entries are the single source of truth for proven skills; initialize tables empty.
+- `## Standalone Skills`: Table with columns `Skill | Proficiency / Notes | Context` for user-maintained skills not tied to a single formal Experience Entry (e.g., self-taught tools, independent study, transferable skills).
+
+### Synchronization Rules
+
+Whenever an Experience Entry is created or updated, synchronize `skills.md` in the same confirmed write:
+
+1. **Single Source of Truth**: Every skill in the entry's frontmatter `skills` list must appear in a `## Proven Skills` table with the entry's `id` listed under `Evidence (Experience IDs)` (comma-separated code spans, e.g., `` `2024-acme-product-manager`, `2023-open-budget-tracker` ``).
+2. **Case-Insensitive Match**: Match existing proven skills case-insensitively to avoid duplicates. When a skill already exists, append the new entry `id` if not already present and preserve existing `Proficiency / Notes` unless the user confirms an edit.
+3. **Category Placement**: Place new proven skills under the best-fitting existing `### <Category>` heading (or create a new `### <Category>` heading if none fits).
+4. **Preserve Standalone Skills**: Leave all rows and notes in `## Standalone Skills` untouched during Experience Entry syncs. Only add or modify `## Standalone Skills` rows when the user explicitly logs or updates standalone skills.
+5. **Timestamp**: Update `last_updated` in `skills.md` to today's `YYYY-MM-DD` whenever `skills.md` changes. If an entry has `skills: []`, leave `skills.md` unchanged.
+
+## Experience Entry Schema
+
+Each experience lives in its own Markdown file at `<db-root>/<category>/<id>.md`, where `<category>` is one of the five supported directories: `work`, `projects`, `education`, `leadership`, or `credentials`. Create the category folder lazily when its first entry is written.
+
+### Slug & ID Naming
+
+- `id` must match the filename stem (without `.md`) using lowercase ASCII kebab-case (`a-z`, `0-9`, hyphens only) for Windows/macOS/Linux portability.
+- **Dated entries**: `<YYYY>-<organization-or-context>-<role-or-title>` (e.g., `2024-acme-corp-senior-engineer`, `2022-state-university-bs-biology`, `2023-pmi-pmp-certification`).
+- **Undated personal projects**: `<project-slug>` (or `<YYYY>-<project-slug>` when a start year is known).
+- **Collisions**: If `<id>.md` already exists in that category folder, disambiguate with `-2`, `-3`, or `YYYY-MM`.
+
+### YAML Frontmatter
+
+| Field | Required | Type / Format | Notes |
+| ----- | -------- | ------------- | ----- |
+| `id` | Yes | String (kebab-case) | Unique identifier matching the filename stem. Referenced by `skills.md`. |
+| `category` | Yes | Enum | One of `work`, `projects`, `education`, `leadership`, `credentials`. |
+| `title` | Yes | String | Role title, project name, degree/program, leadership position, or credential/award/publication/talk title. |
+| `organization` | Yes | String | Employer, institution, issuing body, venue, or `Independent` for solo projects. |
+| `location` | Yes | String | City/region/country, `Remote`, `Online`, or `""` when not applicable. |
+| `start_date` | Yes | `YYYY-MM` or `YYYY` | Start date (or issue/award/publication date for single-date credentials). Use `""` only if unknown and log in Open Gaps. |
+| `end_date` | Yes | `YYYY-MM`, `YYYY`, `present`, or `""` | End date, `present` for ongoing entries, expiration date for expiring credentials, or `""` for single-date events (awards, talks, non-expiring credentials). |
+| `skills` | Yes | List of strings | Canonical skills demonstrated in this entry (synced into `skills.md`). Use `[]` if none confirmed. |
+| `domains` | Yes | List of strings | Industry, subject, or problem-domain tags (e.g., `healthcare`, `fintech`, `developer-tools`). Use `[]` if none confirmed. |
+| `status` | Yes | Enum | `complete` when `## Open Gaps` has no open items; `needs-followup` whenever any unresolved gap remains. |
+| `last_updated` | Yes | `YYYY-MM-DD` | ISO date of creation or most recent confirmed edit. |
+
+### Narrative Body Sections
+
+Store rich, truthful narrative evidence so downstream resume-building skills can re-angle the same experience for different roles without re-interviewing. Avoid compressing entries into premature one-line resume bullets.
+
+- `# <Title> — <Organization>` (or `# <Title>` when `organization` is `Independent` or empty).
+- `## Context`: Concise background — team or organizational setting, purpose of the role/project/credential, and scope.
+- `## Contributions & Evidence`: One or more named `### <Contribution / Initiative Title>` **Evidence Blocks**, each capturing:
+  - **Problem / Goal**: What needed to be solved, built, improved, or delivered.
+  - **Personal Action & Ownership**: What the user personally did, decided, designed, led, or contributed (distinguishing individual ownership from team effort).
+  - **Tools & Skills**: Specific tools, methods, frameworks, or domain skills applied.
+  - **Outcome / Scope Proxy**: Confirmed measurable results, or honest scope proxies (team size, cadence, volume, audience reach, qualitative feedback). Record missing metrics in `## Open Gaps` rather than estimating.
+- `## Raw Notes` (optional): Extra context, artifact links, course lists, or details that do not fit cleanly into an Evidence Block. Omit when unused.
+- `## Open Gaps`: Bulleted list of unresolved questions, missing dates, or unverified metrics to revisit later. Write `None.` when no gaps remain (and set `status: complete`).
