@@ -89,7 +89,7 @@ Whenever an Experience Entry is created or updated, synchronize `skills.md` in t
 2. **Case-Insensitive Match & Stale-ID Cleanup**: Match existing proven skills case-insensitively to avoid duplicates. When a skill already exists, append the new entry `id` if not already present and preserve existing `Proficiency / Notes` unless the user confirms an edit. If an updated entry removes a previously listed skill, remove that entry's `id` from its `Evidence (Experience IDs)` (and remove the proven skill row if no evidence IDs remain, unless the user chooses to move it to `## Standalone Skills`).
 3. **Category Placement**: Place new proven skills under the best-fitting existing `### <Category>` heading (or create a new `### <Category>` heading if none fits).
 4. **Preserve Standalone Skills**: Leave all rows and notes in `## Standalone Skills` untouched during Experience Entry syncs. Only add or modify `## Standalone Skills` rows when the user explicitly logs or updates standalone skills.
-5. **Timestamp**: Update `last_updated` in `skills.md` to today's `YYYY-MM-DD` whenever `skills.md` changes. If an entry has `skills: []`, leave `skills.md` unchanged.
+5. **Timestamp**: Update `last_updated` in `skills.md` to today's `YYYY-MM-DD` whenever `skills.md` changes. If an entry's skills require no additions or removals in `skills.md` (e.g., a new entry with `skills: []` or an update that did not change `skills`), leave `skills.md` unchanged.
 
 ## Experience Entry Schema
 
@@ -101,6 +101,7 @@ Each experience lives in its own Markdown file at `<db-root>/<category>/<id>.md`
 - **Dated entries**: `<YYYY>-<organization-or-context>-<role-or-title>` (e.g., `2024-acme-corp-senior-engineer`, `2022-state-university-bs-biology`, `2023-pmi-pmp-certification`).
 - **Undated personal projects**: `<project-slug>` (or `<YYYY>-<project-slug>` when a start year is known).
 - **Collisions**: If `<id>.md` already exists in that category folder, disambiguate with `-2`, `-3`, or `YYYY-MM`.
+- **Stability on Updates**: Keep an existing entry's `id` and filename unchanged during routine updates or enrichments so `skills.md` evidence links and Git history remain clean. If the user explicitly requests renaming an `id`, update every matching reference in `skills.md` in the same confirmed write.
 
 ### YAML Frontmatter
 

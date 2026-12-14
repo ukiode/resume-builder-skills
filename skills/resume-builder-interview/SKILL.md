@@ -2,8 +2,9 @@
 name: resume-builder-interview
 description: >-
   Experience Database setup and guided career interviewer. Use when starting a personal
-  experience database, logging experiences or standalone skills via guided Q&A, or
-  synchronizing a career skill index for future resumes.
+  experience database, logging new experiences or standalone skills via guided Q&A,
+  updating or enriching existing entries, profile, or industry guide, closing open gaps,
+  or synchronizing a career skill index for future resumes.
 license: MIT
 metadata:
   author: ukiode
@@ -33,8 +34,8 @@ Resolve the database strictly relative to the active workspace (stay within work
 
 Branch on the result:
 
-- **Existing database found**: Read `<db-root>/profile.md` and `<db-root>/skills.md` (if present). Resolve the active **Industry Guide**:
-  - If `industry_guide` in `profile.md` is a relative path (e.g., `industry-guide.md` or `../guides/my-guide.md`), read that file relative to `<db-root>`.
+- **Existing database found**: Read `<db-root>/profile.md` and `<db-root>/skills.md` (if present). Resolve the active **Industry Guide** automatically before interviewing:
+  - If `industry_guide` in `profile.md` is a relative path (e.g., `industry-guide.md` or `../guides/my-guide.md`), read that file relative to `<db-root>`. If the path does not exist on disk, tell the user and offer to relink, configure a guide, or proceed domain-agnostically.
   - If `industry_guide` is omitted and `<db-root>/industry-guide.md` exists, read it.
   - If `industry_guide` is `none` (or empty) yet `<db-root>/industry-guide.md` exists on disk, confirm with the user whether to use it.
   Proceed to **Step 3**.
@@ -86,19 +87,22 @@ Ask whether the user wants industry-specific guidance so future interviews adapt
 
 **Done when** every confirmed initial file is written cleanly to disk in conformance with [`references/database-schema.md`](references/database-schema.md), containing only confirmed, privacy-safe user data.
 
-## Step 3: Choose What to Capture
+## Step 3: Choose Session Goal
 
 - Briefly confirm the initialized files (after Step 2) or the loaded database and active Industry Guide (after Step 1).
-- Continue directly in the same conversation: ask one focused opening question inviting the user to choose what to record next — a **work** role, **project**, **education**, **leadership/volunteering** experience, **credential** (certification, award, publication, or talk), or **standalone skills** not tied to a single formal entry.
+- Continue directly in the same conversation with one focused opening question (unless the user already stated their goal):
+  - After first-run initialization (Step 2): invite the user to record a **work** role, **project**, **education**, **leadership/volunteering** experience, **credential**, or **standalone skills**.
+  - When an existing database is loaded (Step 1): invite the user to **add a new Experience Entry**, **update or enrich an existing entry** (e.g., evolving role, new evidence, or closing `Open Gaps`), **update Profile or Industry Guide details**, or **log/update Standalone Skills**.
 - Branch on the user's choice:
-  - **Experience Entry** (`work`, `projects`, `education`, `leadership`, or `credentials`) → proceed to **Step 4**.
-  - **Standalone Skills** → proceed to **Step 5**.
+  - **Add a new Experience Entry** (`work`, `projects`, `education`, `leadership`, or `credentials`) → proceed to **Step 4**.
+  - **Update or enrich an existing entry, Profile, or Industry Guide** → proceed to **Step 5**.
+  - **Log or update Standalone Skills** → proceed to **Step 6**.
 
-**Done when** the user sees the confirmed setup or loaded database state and selects an Experience Entry category or Standalone Skills to capture.
+**Done when** the user sees the confirmed setup or loaded database state (including active Industry Guide, if any) and selects a session goal.
 
 ## Step 4: Guided Q&A Experience Capture
 
-Before probing or drafting, read [`references/interview-guide.md`](references/interview-guide.md) for probing lenses, honest scope proxies, and category-specific angles, plus [`references/database-schema.md`](references/database-schema.md) and [`references/templates.md`](references/templates.md) for the Experience Entry schema, slug rules, and Skill Index synchronization rules.
+Before probing or drafting, read [`references/interview-guide.md`](references/interview-guide.md) for probing lenses, Industry Guide adaptation, honest scope proxies, and category-specific angles, plus [`references/database-schema.md`](references/database-schema.md) and [`references/templates.md`](references/templates.md) for the Experience Entry schema, slug rules, and Skill Index synchronization rules.
 
 ### 4.1 Gather Entry Basics
 
@@ -106,7 +110,7 @@ Confirm the essentials across 1–3 focused questions (skipping anything already
 
 ### 4.2 Probe for Rich Evidence
 
-Follow the probing lenses, honest scope proxies, and category-specific angles in [`references/interview-guide.md`](references/interview-guide.md) across up to **~2–3 follow-up rounds** (Guardrail 4). Stop earlier when detail is already rich or the user prefers to move on. Log any unanswered questions, unknown dates, or missing metrics under `## Open Gaps` with `status: needs-followup` (Guardrail 2), and draft rich narrative **Contributions & Evidence** blocks rather than compressed one-line resume bullets.
+Follow the probing lenses, **Industry Guide Adaptation** rules (whenever an Industry Guide was loaded in Step 1), honest scope proxies, and category-specific angles in [`references/interview-guide.md`](references/interview-guide.md) across up to **~2–3 follow-up rounds** (Guardrail 4). Stop earlier when detail is already rich or the user prefers to move on. Log any unanswered questions, unknown dates, or missing metrics under `## Open Gaps` with `status: needs-followup` (Guardrail 2), and draft rich narrative **Contributions & Evidence** blocks rather than compressed one-line resume bullets.
 
 ### 4.3 Confirm Draft Summary
 
@@ -124,13 +128,45 @@ After confirmation:
 
 1. Create `<db-root>/<category>/` if needed and write `<db-root>/<category>/<id>.md` conforming to [`references/database-schema.md`](references/database-schema.md) and [`references/templates.md`](references/templates.md).
 2. Synchronize `<db-root>/skills.md` following the **Synchronization Rules** in [`references/database-schema.md`](references/database-schema.md).
-3. Confirm the saved file paths and offer to record another experience or standalone skills, or wrap up.
+3. Confirm the saved file paths and offer to record another experience, update an existing record, or wrap up.
 
 **Done when** the confirmed Experience Entry is written to `<db-root>/<category>/<id>.md` with schema-valid frontmatter and rich narrative sections, and `<db-root>/skills.md` is synchronized with matching evidence IDs while preserving existing notes and standalone skills.
 
-## Step 5: Standalone Skills Capture
+## Step 5: Update & Enrich Existing Records
 
-Use this path when the user wants to log skills not tied to a single formal Experience Entry (e.g., self-taught tools, independent study, transferable skills):
+Before interviewing or editing, read [`references/interview-guide.md`](references/interview-guide.md) and [`references/database-schema.md`](references/database-schema.md). Apply all four **Guardrails** (1–3 questions per turn, ~2–3 bounded follow-up rounds, strict truthfulness, mandatory confirmation gate) and adapt questions automatically to the active Industry Guide whenever one was loaded in Step 1.
+
+### 5.1 Updating or Enriching an Experience Entry
+
+1. **Locate & Read Target Only**: List existing entry files under `<db-root>/{work,projects,education,leadership,credentials}/` (or the category named by the user). If the target is not yet specified, ask 1 focused question to select it (mentioning entries with `status: needs-followup` when the user wants to close Open Gaps). Read only the chosen entry file.
+2. **Gather Updates & Close Open Gaps**: Interview across 1–3 focused questions per turn (~2–3 rounds max), adapting to the active Industry Guide:
+   - Capture role/entry changes (title, dates, updated `Context`, new `skills` or `domains`), new or enriched `### <Contribution / Initiative Title>` **Evidence Blocks**, and answers to items in `## Open Gaps`.
+   - Remove each Open Gap item explicitly answered by the user and integrate the confirmed fact into the right section. Keep unresolved gaps and log any new ones.
+   - Set `status: complete` and write `None.` under `## Open Gaps` when zero unresolved gaps remain; otherwise set `status: needs-followup`.
+   - Keep `id` and filename stable during routine updates so `skills.md` links and Git history stay clean (if the user explicitly requests renaming `id`, update all matching evidence IDs in `skills.md`).
+3. **Confirm Draft Summary**: Present a concise **Draft Summary** showing:
+   - Target file path (`<db-root>/<category>/<id>.md`) and exact proposed changes (updated frontmatter fields including `status` and refreshed `last_updated`, added/revised Evidence Blocks, resolved/remaining Open Gaps).
+   - Proposed `<db-root>/skills.md` sync changes (added/removed skill links and refreshed `last_updated`), or note that `skills.md` stays unchanged if `skills` did not change.
+   - Explicit confirmation that unrelated sections in the target entry and all sibling entries remain untouched.
+   Wait for explicit user confirmation before modifying any file.
+4. **Apply Surgical Edits**: After confirmation, apply minimal surgical edits to only the confirmed lines/sections in `<db-root>/<category>/<id>.md`, refresh `last_updated` to today's `YYYY-MM-DD`, and synchronize `<db-root>/skills.md` per the **Synchronization Rules** in [`references/database-schema.md`](references/database-schema.md) (preserving existing `Proficiency / Notes` and `## Standalone Skills`). Leave all sibling entries untouched.
+
+### 5.2 Updating `profile.md` or the Industry Guide
+
+- **Profile (`<db-root>/profile.md`)**:
+  1. Ask 1–3 focused questions to gather the confirmed changes (contact details, public links, target roles/career goals, languages, work authorization, or `industry_guide` setting), strictly enforcing Guardrail 1 (**Safe Profile & Privacy Boundary**).
+  2. Present a concise **Draft Summary** of only the changed fields/sections and refreshed `last_updated`, and wait for explicit confirmation.
+  3. Apply surgical edits to `<db-root>/profile.md` and refresh `last_updated`, leaving all other files untouched.
+- **Industry Guide (`<db-root>/industry-guide.md` or linked path)**:
+  1. If an Industry Guide is active, ask 1–3 focused questions about additions or revisions (target roles/levels, valued metrics, terminology, resume conventions). If `industry_guide: none`, offer the setup paths from Step 2.3 (copy existing file, link existing file, or scaffold from [`references/templates.md`](references/templates.md)).
+  2. Present a concise **Draft Summary** of the proposed edits (and any `profile.md` `industry_guide` change if newly configured or relinked) and wait for explicit confirmation.
+  3. Apply surgical edits to the Industry Guide (refreshing `last_updated` if YAML frontmatter is present, and keeping frontmatter-less user guides intact unless frontmatter addition was confirmed), plus `profile.md` only if `industry_guide` changed.
+
+**Done when** confirmed surgical edits are applied to the target record(s) with refreshed `last_updated` (and updated `status` + synchronized `skills.md` for Experience Entry edits), leaving unrelated sections and sibling entries untouched.
+
+## Step 6: Standalone Skills Capture
+
+Use this path when the user wants to log or update skills not tied to a single formal Experience Entry (e.g., self-taught tools, independent study, transferable skills):
 
 1. Ask 1–3 focused questions to gather skill names, honest proficiency/notes (e.g., `Working knowledge`, `Self-taught`), and brief context (how they learned or practiced them).
 2. Present a concise **Draft Summary** of the proposed rows under `## Standalone Skills` in `<db-root>/skills.md` and **wait for explicit user confirmation**.
@@ -140,4 +176,4 @@ Use this path when the user wants to log skills not tied to a single formal Expe
 
 ## Chat-Only Web AI Fallback
 
-When running without filesystem access (e.g., web chat), ask the user to paste any existing `profile.md`, `skills.md`, and `industry-guide.md` (or confirm first-run setup), follow Steps 2–5 with the same guardrails and confirmation gate, and output each confirmed Markdown file in a labeled fenced code block for the user to save locally.
+When running without filesystem access (e.g., web chat), ask the user to paste any existing `profile.md`, `skills.md`, `industry-guide.md`, and the target entry file (when updating), follow Steps 2–6 with the same guardrails and confirmation gate, and output each confirmed Markdown file (or surgical diff/updated file) in a labeled fenced code block for the user to save locally.

@@ -34,6 +34,16 @@ Capture the underlying story inside named **Contributions & Evidence** blocks ra
 - **Avoid premature bullets**: *"Improved onboarding process and reduced churn by 15%."* (Strips context, personal ownership, and tools.)
 - **Capture rich Evidence Blocks**: Record the starting bottleneck, what the user personally redesigned and rolled out, the tools/skills applied, and the exact confirmed result (or scope proxy + Open Gap if the percentage is unverified).
 
+## Industry Guide Adaptation
+
+Whenever an **Industry Guide** was loaded in Step 1, apply its guidance automatically across both new-entry capture and update/enrichment interviews without asking the user to repeat preferences:
+
+- **Target Roles & Levels**: Angle probing questions toward the ownership, complexity, and seniority signals relevant to the user's target roles and levels.
+- **Valued Metrics & Impact Signals**: Prioritize asking for the specific outcome metrics or scope proxies highlighted in the guide (while still accepting unknown metrics calmly and logging them under `## Open Gaps` without estimating).
+- **Domain Terminology & Frameworks**: Use the guide's preferred vocabulary, tools, standards, and acronyms accurately in follow-up questions and drafted Evidence Blocks, and respect any phrasing or buzzwords the guide advises avoiding.
+- **Resume Conventions & Expectations**: Capture field-relevant details early (e.g., licensure/credential numbers or status, portfolio/publication links, regulatory context, or architecture depth) so entries support downstream resume tailoring without re-interviewing.
+- **Custom User-Authored Guides**: If the user linked or copied their own Markdown guide with custom headings, extract its role targets, valued metrics, terminology, and conventions and apply them the same way.
+
 ## Category-Specific Probing Angles
 
 Adapt questions to the chosen category:
