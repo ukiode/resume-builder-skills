@@ -36,7 +36,7 @@ Capture the underlying story inside named **Contributions & Evidence** blocks ra
 
 ## Industry Guide Adaptation
 
-Whenever an active **Industry Guide** exists in the database (loaded in Step 1 or configured/updated in this session), apply its guidance automatically across both new-entry capture and update/enrichment interviews without asking the user to repeat preferences:
+Whenever an active **Industry Guide** exists in the database (loaded in Step 1 or configured/updated in this session), apply its guidance automatically across new-entry capture, update/enrichment, and seed/import interviews without asking the user to repeat preferences:
 
 - **Target Roles & Levels**: Angle probing questions toward the ownership, complexity, and seniority signals relevant to the user's target roles and levels.
 - **Valued Metrics & Impact Signals**: Prioritize asking for the specific outcome metrics or scope proxies highlighted in the guide (while still accepting unknown metrics calmly and logging them under `## Open Gaps` without estimating).
@@ -53,3 +53,16 @@ Adapt questions to the chosen category:
 - **`education`**: Degree/program, institution, dates, relevant coursework, thesis/capstone projects, honors/GPA (only if the user wants it recorded), and practical skills applied.
 - **`leadership`**: Organization or community, role, people/budget/event scope, initiatives led, partnerships, and community or organizational outcomes.
 - **`credentials`**: Certifications, licenses, awards, publications, or talks — issuing body or venue, date earned (and expiration if applicable), selection/exam rigor or topic focus, public link/DOI if any, and skills validated.
+
+## Seed / Import Extraction & Gap Auditing
+
+When importing an existing resume, LinkedIn export, or messy brain-dump notes (Step 7), extract truthfully first and clarify second:
+
+- **Truthful Categorization**: Map each distinct item to its best-fitting category (`work`, `projects`, `education`, `leadership`, or `credentials`). Assign skills to an entry's `skills` list only when the source text or user confirmation ties them to that experience; route general/unlinked skill lists to `## Standalone Skills` rather than attaching them speculatively to an entry or inventing an Experience Entry.
+- **Zero-Extrapolation Drafting**: Draft `## Contributions & Evidence` blocks strictly from facts in the source and confirmed user replies. When a sub-field (`Problem / Goal`, `Personal Action & Ownership`, `Tools & Skills`, or `Outcome / Scope Proxy`) is absent from the source and not clarified by the user, state `Not yet specified (see Open Gaps).` rather than inventing plausible filler. Keep extra uncategorized source context (e.g., links, coursework, raw notes) in `## Raw Notes`.
+- **Explicit Gap Audit**: Before asking follow-up questions, surface specific issues found in the source text:
+  - **Vague bullets** that obscure personal ownership (e.g., *"Helped with migrations"*, *"Worked on dashboards"*).
+  - **Missing context** (unknown problem, team/organizational setting, or tools applied).
+  - **Unquantified or unverified claims** (e.g., *"significantly improved performance"*, *"saved lots of time"*).
+  - **Missing metadata** (unknown `start_date`, `end_date`, organization, or location).
+- **Prioritizing Bounded Follow-Ups**: In multi-entry imports, focus the ~2–3 follow-up rounds (1–3 questions per turn) on the highest-impact gaps (typically recent or target-role-relevant entries, adapted to any active Industry Guide) or ask which entries the user wants to enrich now. Log all unaddressed gaps cleanly under each entry's `## Open Gaps` with `status: needs-followup`.

@@ -1,7 +1,7 @@
 interface:
   display_name: "Resume Builder Interview"
-  short_description: "Initialize, grow, and update a personal Experience Database"
-  default_prompt: "Use $resume-builder-interview to set up, add to, or update my Experience Database."
+  short_description: "Initialize, grow, import, and update a personal Experience Database"
+  default_prompt: "Use $resume-builder-interview to set up, import into, add to, or update my Experience Database."
 
 policy:
   allow_implicit_invocation: true
