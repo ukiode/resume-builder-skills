@@ -55,7 +55,7 @@ cd resume-builder-skills
 
 | Agent | Global Path (macOS / Linux) | Global Path (Windows PowerShell) | Workspace / Project Path |
 | --- | --- | --- | --- |
-| **Antigravity** | `~/.gemini/antigravity/skills/resume-builder-interview` | `$HOME\.gemini\antigravity\skills\resume-builder-interview` | `.agents/skills/resume-builder-interview` |
+| **Antigravity** | `~/.gemini/config/skills/resume-builder-interview` | `$HOME\.gemini\config\skills\resume-builder-interview` | `.agents/skills/resume-builder-interview` |
 | **Claude Code** | `~/.claude/skills/resume-builder-interview` | `$HOME\.claude\skills\resume-builder-interview` | `.claude/skills/resume-builder-interview` |
 | **Cursor** | `~/.cursor/skills/resume-builder-interview` | `$HOME\.cursor\skills\resume-builder-interview` | `.cursor/skills/resume-builder-interview` |
 | **Codex** | `~/.agents/skills/resume-builder-interview` | `$HOME\.agents\skills\resume-builder-interview` | `.agents/skills/resume-builder-interview` |
@@ -69,8 +69,8 @@ Copy into whichever agent(s) you use:
 
 ```bash
 # Antigravity (global)
-mkdir -p ~/.gemini/antigravity/skills
-cp -R skills/resume-builder-interview ~/.gemini/antigravity/skills/
+mkdir -p ~/.gemini/config/skills
+cp -R skills/resume-builder-interview ~/.gemini/config/skills/
 
 # Claude Code (global)
 mkdir -p ~/.claude/skills
@@ -95,8 +95,8 @@ Copy into whichever agent(s) you use:
 
 ```powershell
 # Antigravity (global)
-New-Item -ItemType Directory -Force "$HOME\.gemini\antigravity\skills" | Out-Null
-Copy-Item -Recurse -Force "skills\resume-builder-interview" "$HOME\.gemini\antigravity\skills\"
+New-Item -ItemType Directory -Force "$HOME\.gemini\config\skills" | Out-Null
+Copy-Item -Recurse -Force "skills\resume-builder-interview" "$HOME\.gemini\config\skills\"
 
 # Claude Code (global)
 New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
