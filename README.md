@@ -156,7 +156,7 @@ Add a new entry in any of the five categories (`work`, `projects`, `education`, 
 
 Keep entries current as roles evolve, close open gaps, or refine your profile and Industry Guide:
 
-> *"Update my Northstar Health role — I have the final activation metrics now and want to close the open gaps."*
+> *"Update my Cascade Commerce role — I have the fulfillment metrics now and want to close the open gaps."*
 > *"Update my industry guide with new metrics for staff-level roles."*
 
 - Automatically reads your active `industry-guide.md` (if configured) before asking questions so follow-ups reflect your field's valued metrics, terminology, and norms.
