@@ -20,7 +20,7 @@ last_updated: 2026-03-15
 
 ## Domain Terminology & Frameworks
 
-- **Preferred terminology**: Event taxonomy, funnel conversion, cohort retention, A/B experimentation (power analysis, guardrail metrics, cuped/variance reduction when applicable), dimensional modeling (star schema, staging/mart layers), dbt tests, semantic/metrics layer, and data contracts.
+- **Preferred terminology**: Event taxonomy, funnel conversion, cohort retention, A/B experimentation (power analysis, guardrail metrics, CUPED/variance reduction when applicable), dimensional modeling (star schema, staging/mart layers), dbt tests, semantic/metrics layer, and data contracts.
 - **Phrasing to avoid**: Vague claims like "built dashboards," "helped with data," or "leveraged big data" without stating the underlying modeling work, decision enabled, or scope.
 
 ## Resume Conventions & Expectations

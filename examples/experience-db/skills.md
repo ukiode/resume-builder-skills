@@ -17,7 +17,7 @@ Consolidated inventory of skills across this Experience Database. Experience ent
 | dbt | Advanced; staging/mart layering, schema & singular tests, incremental models | `2023-northstar-health-senior-product-analyst`, `2024-civic-transit-delay-explorer`, `2024-open-analytics-council-certified-analytics-engineer` |
 | A/B Experimentation | Proficient; power analysis, guardrail metrics, cohort evaluation | `2023-northstar-health-senior-product-analyst`, `2017-pacific-state-university-bs-applied-statistics` |
 | Event Taxonomy | Proficient; cross-platform web/mobile tracking specs and QA | `2023-northstar-health-senior-product-analyst` |
-| Dimensional Modeling | Proficient; star schemas, grain definition, semantic metric layers | `2024-open-analytics-council-certified-analytics-engineer` |
+| Dimensional Modeling | Proficient; star schemas, grain definition, semantic metric layers | `2023-northstar-health-senior-product-analyst`, `2024-open-analytics-council-certified-analytics-engineer` |
 | Statistical Modeling | Proficient; regression, generalized linear models, causal inference | `2017-pacific-state-university-bs-applied-statistics` |
 | Forecasting | Working proficiency; weekly SKU demand forecasting and safety-stock alerting | `2021-cascade-commerce-operations-analyst` |
 
