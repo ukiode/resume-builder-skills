@@ -1,6 +1,6 @@
 # Guided Interviewing Reference
 
-Adaptive questioning techniques for capturing rich, truthful **Experience Entries** and **Standalone Skills** without turning the session into a tedious form or interrogation. See [`../SKILL.md`](../SKILL.md) for the workflow and guardrails, and [`database-schema.md`](database-schema.md) for output schemas.
+Adaptive questioning techniques for capturing rich, truthful **Experience Entries** without turning the session into a tedious form or interrogation. See [`../SKILL.md`](../SKILL.md) for the workflow and guardrails, and [`database-schema.md`](database-schema.md) for output schemas.
 
 ## Core Probing Lenses
 
@@ -43,10 +43,3 @@ Adapt questions to the chosen category:
 - **`education`**: Degree/program, institution, dates, relevant coursework, thesis/capstone projects, honors/GPA (only if the user wants it recorded), and practical skills applied.
 - **`leadership`**: Organization or community, role, people/budget/event scope, initiatives led, partnerships, and community or organizational outcomes.
 - **`credentials`**: Certifications, licenses, awards, publications, or talks — issuing body or venue, date earned (and expiration if applicable), selection/exam rigor or topic focus, public link/DOI if any, and skills validated.
-
-## Standalone Skills Capture
-
-When the user wants to record skills not tied to a single formal Experience Entry (e.g., self-taught tools, independent study, transferable skills):
-
-- Ask for the skill names, honest proficiency/notes (e.g., `Working knowledge`, `Self-taught`), and brief context (how they learned or practiced it).
-- Add these only to `## Standalone Skills` in `skills.md` (never fabricate an Experience Entry or place them under `## Proven Skills`).

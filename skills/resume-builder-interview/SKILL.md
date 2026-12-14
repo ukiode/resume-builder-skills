@@ -2,8 +2,8 @@
 name: resume-builder-interview
 description: >-
   Experience Database setup and guided career interviewer. Use when starting a personal
-  experience database, logging work, project, education, leadership, or credential entries
-  or standalone skills via guided Q&A, or synchronizing a career skill index for future resumes.
+  experience database, logging experiences or standalone skills via guided Q&A, or
+  synchronizing a career skill index for future resumes.
 license: MIT
 metadata:
   author: ukiode
@@ -106,22 +106,15 @@ Confirm the essentials across 1–3 focused questions (skipping anything already
 
 ### 4.2 Probe for Rich Evidence
 
-Conduct an adaptive conversation capped at **~2–3 follow-up rounds** (1–3 questions per turn), moving through:
-
-1. **Context & Problem** — setting, goal, and why the work mattered.
-2. **Personal Ownership & Actions** — what the user personally decided, built, led, or delivered.
-3. **Tools & Skills** — specific tools, methods, frameworks, or domain skills applied.
-4. **Measurable Outcomes or Honest Scope Proxies** — confirmed numbers, or concrete scope proxies (team size, cadence, volume, audience reach, qualitative impact) when exact metrics are unknown.
-
-Stop earlier if detail is already rich or the user wants to move on. Record any unanswered questions, unknown dates, or missing metrics under `## Open Gaps` and set `status: needs-followup` (never nudge the user to guess). Draft rich narrative **Contributions & Evidence** blocks rather than compressed one-line resume bullets.
+Follow the probing lenses, honest scope proxies, and category-specific angles in [`references/interview-guide.md`](references/interview-guide.md) across up to **~2–3 follow-up rounds** (Guardrail 4). Stop earlier when detail is already rich or the user prefers to move on. Log any unanswered questions, unknown dates, or missing metrics under `## Open Gaps` with `status: needs-followup` (Guardrail 2), and draft rich narrative **Contributions & Evidence** blocks rather than compressed one-line resume bullets.
 
 ### 4.3 Confirm Draft Summary
 
 Present a concise **Draft Summary** before writing any file:
 
-- Proposed slugged file path (`<db-root>/<category>/<id>.md`) and frontmatter (`id`, `category`, `title`, `organization`, `location`, `start_date`, `end_date`, `skills`, `domains`, `status`).
+- Proposed slugged file path (`<db-root>/<category>/<id>.md`) and all required frontmatter fields per [`references/database-schema.md`](references/database-schema.md) (including `status` and `last_updated`).
 - Summary of Context, Contributions & Evidence blocks, optional Raw Notes, and Open Gaps.
-- Proposed `<db-root>/skills.md` **Proven Skills** sync updates (category grouping, skill name, proficiency/notes, and supporting `<id>`), noting that existing notes and `## Standalone Skills` remain untouched.
+- Proposed `<db-root>/skills.md` **Proven Skills** sync updates (category, skill, proficiency/notes, and supporting `<id>`), confirming that existing notes and `## Standalone Skills` remain untouched.
 
 Ask the user to confirm or request edits. **Wait for explicit confirmation before writing anything.**
 
@@ -129,8 +122,8 @@ Ask the user to confirm or request edits. **Wait for explicit confirmation befor
 
 After confirmation:
 
-1. Create `<db-root>/<category>/` if it does not yet exist and write `<db-root>/<category>/<id>.md` conforming to [`references/database-schema.md`](references/database-schema.md) and [`references/templates.md`](references/templates.md).
-2. Synchronize `<db-root>/skills.md` following the **Synchronization Rules** in [`references/database-schema.md`](references/database-schema.md) (Experience Entries are the single source of truth for proven skills; match case-insensitively, append `<id>`, preserve existing notes and `## Standalone Skills`, and update `last_updated`).
+1. Create `<db-root>/<category>/` if needed and write `<db-root>/<category>/<id>.md` conforming to [`references/database-schema.md`](references/database-schema.md) and [`references/templates.md`](references/templates.md).
+2. Synchronize `<db-root>/skills.md` following the **Synchronization Rules** in [`references/database-schema.md`](references/database-schema.md).
 3. Confirm the saved file paths and offer to record another experience or standalone skills, or wrap up.
 
 **Done when** the confirmed Experience Entry is written to `<db-root>/<category>/<id>.md` with schema-valid frontmatter and rich narrative sections, and `<db-root>/skills.md` is synchronized with matching evidence IDs while preserving existing notes and standalone skills.
@@ -139,9 +132,9 @@ After confirmation:
 
 Use this path when the user wants to log skills not tied to a single formal Experience Entry (e.g., self-taught tools, independent study, transferable skills):
 
-1. Ask 1–3 focused questions to gather the skill names, honest proficiency/notes, and brief context (see [`references/interview-guide.md`](references/interview-guide.md)).
+1. Ask 1–3 focused questions to gather skill names, honest proficiency/notes (e.g., `Working knowledge`, `Self-taught`), and brief context (how they learned or practiced them).
 2. Present a concise **Draft Summary** of the proposed rows under `## Standalone Skills` in `<db-root>/skills.md` and **wait for explicit user confirmation**.
-3. After confirmation, append or update only `## Standalone Skills` and `last_updated` in `<db-root>/skills.md`, leaving `## Proven Skills` untouched.
+3. After confirmation, append or update only `## Standalone Skills` and `last_updated` in `<db-root>/skills.md`, leaving `## Proven Skills` untouched (never fabricate an Experience Entry for standalone skills).
 
 **Done when** confirmed standalone skills are written under `## Standalone Skills` in `<db-root>/skills.md` with an updated `last_updated` date.
 
