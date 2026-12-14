@@ -36,7 +36,7 @@ Capture the underlying story inside named **Contributions & Evidence** blocks ra
 
 ## Industry Guide Adaptation
 
-Whenever an **Industry Guide** was loaded in Step 1, apply its guidance automatically across both new-entry capture and update/enrichment interviews without asking the user to repeat preferences:
+Whenever an active **Industry Guide** exists in the database (loaded in Step 1 or configured/updated in this session), apply its guidance automatically across both new-entry capture and update/enrichment interviews without asking the user to repeat preferences:
 
 - **Target Roles & Levels**: Angle probing questions toward the ownership, complexity, and seniority signals relevant to the user's target roles and levels.
 - **Valued Metrics & Impact Signals**: Prioritize asking for the specific outcome metrics or scope proxies highlighted in the guide (while still accepting unknown metrics calmly and logging them under `## Open Gaps` without estimating).

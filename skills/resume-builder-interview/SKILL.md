@@ -3,8 +3,8 @@ name: resume-builder-interview
 description: >-
   Experience Database setup and guided career interviewer. Use when starting a personal
   experience database, logging new experiences or standalone skills via guided Q&A,
-  updating or enriching existing entries, profile, or industry guide, closing open gaps,
-  or synchronizing a career skill index for future resumes.
+  updating existing entries, profile, or industry guide, or synchronizing a career
+  skill index for future resumes.
 license: MIT
 metadata:
   author: ukiode
@@ -110,7 +110,7 @@ Confirm the essentials across 1–3 focused questions (skipping anything already
 
 ### 4.2 Probe for Rich Evidence
 
-Follow the probing lenses, **Industry Guide Adaptation** rules (whenever an Industry Guide was loaded in Step 1), honest scope proxies, and category-specific angles in [`references/interview-guide.md`](references/interview-guide.md) across up to **~2–3 follow-up rounds** (Guardrail 4). Stop earlier when detail is already rich or the user prefers to move on. Log any unanswered questions, unknown dates, or missing metrics under `## Open Gaps` with `status: needs-followup` (Guardrail 2), and draft rich narrative **Contributions & Evidence** blocks rather than compressed one-line resume bullets.
+Follow the probing lenses, **Industry Guide Adaptation** rules (whenever an active Industry Guide exists in the database — loaded in Step 1 or configured/updated in this session), honest scope proxies, and category-specific angles in [`references/interview-guide.md`](references/interview-guide.md) across up to **~2–3 follow-up rounds** (Guardrail 4). Stop earlier when detail is already rich or the user prefers to move on. Log any unanswered questions, unknown dates, or missing metrics under `## Open Gaps` with `status: needs-followup` (Guardrail 2), and draft rich narrative **Contributions & Evidence** blocks rather than compressed one-line resume bullets.
 
 ### 4.3 Confirm Draft Summary
 
@@ -134,35 +134,31 @@ After confirmation:
 
 ## Step 5: Update & Enrich Existing Records
 
-Before interviewing or editing, read [`references/interview-guide.md`](references/interview-guide.md) and [`references/database-schema.md`](references/database-schema.md). Apply all four **Guardrails** (1–3 questions per turn, ~2–3 bounded follow-up rounds, strict truthfulness, mandatory confirmation gate) and adapt questions automatically to the active Industry Guide whenever one was loaded in Step 1.
+Before interviewing or editing, read [`references/interview-guide.md`](references/interview-guide.md) and [`references/database-schema.md`](references/database-schema.md). Adapt questions automatically whenever an active Industry Guide exists in the database (loaded in Step 1 or configured/updated in this session).
 
 ### 5.1 Updating or Enriching an Experience Entry
 
 1. **Locate & Read Target Only**: List existing entry files under `<db-root>/{work,projects,education,leadership,credentials}/` (or the category named by the user). If the target is not yet specified, ask 1 focused question to select it (mentioning entries with `status: needs-followup` when the user wants to close Open Gaps). Read only the chosen entry file.
-2. **Gather Updates & Close Open Gaps**: Interview across 1–3 focused questions per turn (~2–3 rounds max), adapting to the active Industry Guide:
+2. **Gather Updates & Close Open Gaps**: Interview across 1–3 focused questions per turn (~2–3 rounds max), adapting to any active Industry Guide:
    - Capture role/entry changes (title, dates, updated `Context`, new `skills` or `domains`), new or enriched `### <Contribution / Initiative Title>` **Evidence Blocks**, and answers to items in `## Open Gaps`.
    - Remove each Open Gap item explicitly answered by the user and integrate the confirmed fact into the right section. Keep unresolved gaps and log any new ones.
    - Set `status: complete` and write `None.` under `## Open Gaps` when zero unresolved gaps remain; otherwise set `status: needs-followup`.
-   - Keep `id` and filename stable during routine updates so `skills.md` links and Git history stay clean (if the user explicitly requests renaming `id`, update all matching evidence IDs in `skills.md`).
+   - Keep `id` and filename stable per **Slug & ID Naming** in [`references/database-schema.md`](references/database-schema.md).
 3. **Confirm Draft Summary**: Present a concise **Draft Summary** showing:
    - Target file path (`<db-root>/<category>/<id>.md`) and exact proposed changes (updated frontmatter fields including `status` and refreshed `last_updated`, added/revised Evidence Blocks, resolved/remaining Open Gaps).
    - Proposed `<db-root>/skills.md` sync changes (added/removed skill links and refreshed `last_updated`), or note that `skills.md` stays unchanged if `skills` did not change.
    - Explicit confirmation that unrelated sections in the target entry and all sibling entries remain untouched.
    Wait for explicit user confirmation before modifying any file.
-4. **Apply Surgical Edits**: After confirmation, apply minimal surgical edits to only the confirmed lines/sections in `<db-root>/<category>/<id>.md`, refresh `last_updated` to today's `YYYY-MM-DD`, and synchronize `<db-root>/skills.md` per the **Synchronization Rules** in [`references/database-schema.md`](references/database-schema.md) (preserving existing `Proficiency / Notes` and `## Standalone Skills`). Leave all sibling entries untouched.
+4. **Apply Surgical Edits**: After confirmation, apply minimal surgical edits to only the confirmed lines/sections in `<db-root>/<category>/<id>.md`, refresh `last_updated` to today's `YYYY-MM-DD`, and synchronize `<db-root>/skills.md` per the **Synchronization Rules** in [`references/database-schema.md`](references/database-schema.md). Leave all sibling entries untouched.
 
 ### 5.2 Updating `profile.md` or the Industry Guide
 
-- **Profile (`<db-root>/profile.md`)**:
-  1. Ask 1–3 focused questions to gather the confirmed changes (contact details, public links, target roles/career goals, languages, work authorization, or `industry_guide` setting), strictly enforcing Guardrail 1 (**Safe Profile & Privacy Boundary**).
-  2. Present a concise **Draft Summary** of only the changed fields/sections and refreshed `last_updated`, and wait for explicit confirmation.
-  3. Apply surgical edits to `<db-root>/profile.md` and refresh `last_updated`, leaving all other files untouched.
-- **Industry Guide (`<db-root>/industry-guide.md` or linked path)**:
-  1. If an Industry Guide is active, ask 1–3 focused questions about additions or revisions (target roles/levels, valued metrics, terminology, resume conventions). If `industry_guide: none`, offer the setup paths from Step 2.3 (copy existing file, link existing file, or scaffold from [`references/templates.md`](references/templates.md)).
-  2. Present a concise **Draft Summary** of the proposed edits (and any `profile.md` `industry_guide` change if newly configured or relinked) and wait for explicit confirmation.
-  3. Apply surgical edits to the Industry Guide (refreshing `last_updated` if YAML frontmatter is present, and keeping frontmatter-less user guides intact unless frontmatter addition was confirmed), plus `profile.md` only if `industry_guide` changed.
+For either target, follow the same 3-step loop: (1) ask 1–3 focused questions to gather confirmed changes, (2) present a concise **Draft Summary** of only the changed fields/sections and wait for explicit confirmation, and (3) apply surgical edits, refreshing `last_updated` where YAML frontmatter is present while leaving all unrelated files untouched.
 
-**Done when** confirmed surgical edits are applied to the target record(s) with refreshed `last_updated` (and updated `status` + synchronized `skills.md` for Experience Entry edits), leaving unrelated sections and sibling entries untouched.
+- **Profile (`<db-root>/profile.md`)**: Cover contact details, public links, target roles/career goals, languages, work authorization, or `industry_guide` setting under Guardrail 1 (**Safe Profile & Privacy Boundary**).
+- **Industry Guide (`<db-root>/industry-guide.md` or linked path)**: Cover additions or revisions to target roles/levels, valued metrics, terminology, or resume conventions. If `industry_guide: none`, offer the setup paths from Step 2.3 (copy, link, or scaffold from [`references/templates.md`](references/templates.md)). Preserve frontmatter-less user guides unless frontmatter addition was confirmed, and update `profile.md` only if `industry_guide` changed.
+
+**Done when** confirmed surgical edits are applied to the target record(s) with refreshed `last_updated` (where YAML frontmatter is present), plus updated `status` and synchronized `skills.md` for Experience Entry edits, leaving unrelated sections and sibling entries untouched.
 
 ## Step 6: Standalone Skills Capture
 
