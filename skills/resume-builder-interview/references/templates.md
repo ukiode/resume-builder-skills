@@ -1,8 +1,8 @@
 # First-Run Initialization Templates
 
-Copy-ready Markdown templates for initializing a new Experience Database. See [`database-schema.md`](database-schema.md) for field semantics and privacy rules.
+Copy-ready Markdown templates for initializing a new Experience Database. See [`database-schema.md`](database-schema.md) for field definitions.
 
-Replace placeholder values only with facts confirmed by the user. Remove HTML guidance comments inside `profile.md` once populated; keep helpful guidance comments in the blank `industry-guide.md` starter template so the user knows what to fill in.
+Remove HTML guidance comments in `profile.md` once populated; keep guidance comments in the blank `industry-guide.md` starter template so the user can fill it in later.
 
 ## `profile.md` Template
 
@@ -10,7 +10,6 @@ Replace placeholder values only with facts confirmed by the user. Remove HTML gu
 ---
 type: profile
 name: ""
-headline: ""
 location: ""
 email: ""
 phone: ""
@@ -33,7 +32,7 @@ last_updated: YYYY-MM-DD
 <!-- Optional safe profile context (omit this section if unused). -->
 ```
 
-Example YAML formatting for populated lists in `profile.md`:
+Example YAML list formatting for populated fields in `profile.md`:
 
 ```yaml
 links:
@@ -50,8 +49,6 @@ languages:
 ```
 
 ## `industry-guide.md` Blank Starter Template
-
-Use this template when the user asks to scaffold a blank starter Industry Guide:
 
 ```markdown
 ---
@@ -79,15 +76,9 @@ last_updated: YYYY-MM-DD
 ## Resume Conventions & Expectations
 
 <!-- Typical resume length, section ordering, credential or licensure placement, portfolio/publication links, or regional formatting conventions for your field. -->
-
-## Interview Probing Priorities (Optional)
-
-<!-- Specific angles or details you always want the interviewer to ask about when capturing experiences. -->
 ```
 
 ## `skills.md` Initial Skill Index Template
-
-Use this template when initializing a new Experience Database. Start with empty skill rows — never pre-fill unverified skills:
 
 ```markdown
 ---
