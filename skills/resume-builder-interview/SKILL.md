@@ -3,7 +3,7 @@ name: resume-builder-interview
 description: >-
   Experience Database setup and guided career interviewer. Use when starting a personal
   experience database, logging new experiences or standalone skills via guided Q&A,
-  importing or seeding from an existing resume, LinkedIn export, or raw notes,
+  importing from an existing resume, LinkedIn export, or raw notes,
   updating existing entries, profile, or industry guide, or synchronizing a career
   skill index for future resumes.
 license: MIT
@@ -23,7 +23,7 @@ Apply these rules on every turn and branch:
 1. **Safe Profile & Privacy Boundary**: Collect only resume-appropriate details — full name, city/region/country, email, optional phone, public links, optional spoken languages and work authorization, and target roles / career goals. Never solicit or store sensitive identifiers: government IDs (SSN, passport, national ID, tax ID, driver's license), birthdate or age, full street address, or compensation/salary history. If the user volunteers any of these, omit them from saved files and explain briefly why.
 2. **Strict Truthfulness**: Record only facts explicitly stated by the user or present in user-provided source files. Never invent, extrapolate, or inflate facts, dates, titles, skills, metrics, or links; place any missing detail or unverified metric under `## Open Gaps` and set `status: needs-followup`.
 3. **Confirmation Gate**: Before creating or modifying any file on disk, present a concise **Draft Summary** of proposed file paths and contents and wait for explicit user confirmation. Write zero files before confirmation.
-4. **Conversational Pacing**: Ask 1–3 focused, adaptive questions per turn, skip anything already answered, and cap follow-up probing at ~2–3 rounds per entry.
+4. **Conversational Pacing**: Ask 1–3 focused, adaptive questions per turn, skip anything already answered, and cap follow-up probing at ~2–3 rounds per entry (or per import batch).
 
 ## Step 1: Discover Existing Experience Database
 
@@ -178,21 +178,21 @@ Use this path when the user supplies an existing resume, LinkedIn export, or uns
 
 ### 7.1 Ingest Source & Audit Gaps
 
-1. Read the pasted text or workspace-relative file(s) provided by the user. Omit any prohibited sensitive identifiers found in the source (Guardrail 1).
-2. Check existing entry filenames under `<db-root>/{work,projects,education,leadership,credentials}/` to avoid slug collisions and flag any item that appears to overlap an existing entry (never overwrite existing entries during import).
-3. Extract draft Experience Entries strictly from facts present in the source material and map each item across the five categories (`work`, `projects`, `education`, `leadership`, `credentials`), placing skills not clearly tied to a specific experience into candidate `## Standalone Skills`. Never invent, extrapolate, or inflate dates, titles, organizations, skills, or metrics (Guardrail 2).
-4. Present a concise **Extraction & Gap Audit** listing each mapped candidate entry/standalone skill and explicitly highlighting vague bullets, missing context, unknown dates, and unquantified claims.
+1. Read the pasted text or workspace-relative file(s) provided by the user, omitting any prohibited sensitive identifiers (Guardrail 1).
+2. Check existing entry filenames under `<db-root>/{work,projects,education,leadership,credentials}/`, disambiguate slug collisions per [`references/database-schema.md`](references/database-schema.md), and flag overlapping items to skip or update via Step 5 while keeping existing entries intact.
+3. Extract draft Experience Entries and candidate `## Standalone Skills` strictly from facts in the source material (Guardrail 2), following **Seed / Import Extraction & Gap Auditing** in [`references/interview-guide.md`](references/interview-guide.md).
+4. Present a concise **Extraction & Gap Audit** listing each mapped candidate entry/standalone skill and the specific gaps surfaced from the source.
 
 ### 7.2 Bounded Follow-Up Clarification
 
-Interview the user to clarify the highest-impact gaps from the audit, adapting to any active Industry Guide and respecting Guardrail 4 (**1–3 focused questions per turn**, capped at **~2–3 follow-up rounds** across the import batch; stop earlier if the user prefers to save as-is). Offer honest scope proxies when exact metrics are unknown, and log every remaining unknown, missing date, or unverified claim under each entry's `## Open Gaps` with `status: needs-followup`.
+Interview the user to clarify the highest-impact gaps from the audit, adapting to any active Industry Guide and respecting Guardrail 4 (1–3 focused questions per turn, capped at ~2–3 follow-up rounds across the import batch; stop earlier if the user prefers to save as-is). Offer honest scope proxies when exact metrics are unknown, and log every remaining unknown under each entry's `## Open Gaps` with `status: needs-followup`.
 
 ### 7.3 Confirm Draft Summary
 
 Present a concise **Draft Summary** before writing any file:
 
-- Every proposed Experience Entry path (`<db-root>/<category>/<id>.md`), key frontmatter fields (`category`, `title`, `organization`, `start_date`, `end_date`, `skills`, `domains`, `status`, `last_updated`), summary of drafted `Contributions & Evidence` blocks, and any remaining `Open Gaps` (plus how any overlap with existing entries will be handled).
-- Proposed `<db-root>/skills.md` updates: `## Proven Skills` rows with matching experience IDs and any candidate `## Standalone Skills` rows, confirming that existing entries, existing skill notes, and existing standalone skills remain untouched.
+- Every proposed Experience Entry path (`<db-root>/<category>/<id>.md`), all required frontmatter fields per [`references/database-schema.md`](references/database-schema.md) (including `status` and `last_updated`), summary of drafted `Contributions & Evidence` blocks, and any remaining `Open Gaps` (plus how any overlap with existing entries will be handled).
+- Proposed `<db-root>/skills.md` updates (`## Proven Skills` rows with matching experience IDs and any candidate `## Standalone Skills` rows), confirming that existing entries, existing skill notes, and existing standalone skills remain untouched.
 
 Ask the user to confirm or request edits. **Wait for explicit confirmation before writing anything.**
 
@@ -200,8 +200,8 @@ Ask the user to confirm or request edits. **Wait for explicit confirmation befor
 
 After confirmation:
 
-1. Create `<db-root>/<category>/` folders lazily as needed and write each confirmed Experience Entry to `<db-root>/<category>/<id>.md` with schema-valid frontmatter and rich narrative `Contributions & Evidence` blocks conforming to [`references/database-schema.md`](references/database-schema.md) and [`references/templates.md`](references/templates.md).
-2. Synchronize `<db-root>/skills.md` in the same confirmed write following the **Synchronization Rules** in [`references/database-schema.md`](references/database-schema.md) (updating `## Proven Skills` with matching experience IDs, appending any confirmed `## Standalone Skills`, and refreshing `last_updated` while preserving existing entries, notes, and standalone skills).
+1. Create `<db-root>/<category>/` folders lazily as needed and write each confirmed Experience Entry to `<db-root>/<category>/<id>.md` conforming to [`references/database-schema.md`](references/database-schema.md) and [`references/templates.md`](references/templates.md).
+2. Synchronize `<db-root>/skills.md` in the same confirmed write following the **Synchronization Rules** in [`references/database-schema.md`](references/database-schema.md) (including any confirmed `## Standalone Skills`).
 3. Confirm all written/updated file paths and offer to enrich any `needs-followup` entry (Step 5), add another experience, or wrap up.
 
 **Done when** every confirmed imported Experience Entry is written to its categorized slugged path with zero fabricated details and explicit `Open Gaps` for unknowns, and `<db-root>/skills.md` is synchronized while preserving existing entries and standalone skills.

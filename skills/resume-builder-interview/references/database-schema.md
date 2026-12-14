@@ -99,7 +99,7 @@ Each experience lives in its own Markdown file at `<db-root>/<category>/<id>.md`
 
 - `id` must match the filename stem (without `.md`) using lowercase ASCII kebab-case (`a-z`, `0-9`, hyphens only) for Windows/macOS/Linux portability.
 - **Dated entries**: `<YYYY>-<organization-or-context>-<role-or-title>` (e.g., `2024-acme-corp-senior-engineer`, `2022-state-university-bs-biology`, `2023-pmi-pmp-certification`).
-- **Undated personal projects**: `<project-slug>` (or `<YYYY>-<project-slug>` when a start year is known).
+- **Undated entries**: `<organization-or-context>-<role-or-title>` (or `<project-slug>` for solo projects) when `start_date` is unknown; add the `<YYYY>-` prefix when a start year is known.
 - **Collisions**: If `<id>.md` already exists in that category folder, disambiguate with `-2`, `-3`, or `YYYY-MM`.
 - **Stability on Updates**: Keep an existing entry's `id` and filename unchanged during routine updates or enrichments so `skills.md` evidence links and Git history remain clean. If the user explicitly requests renaming an `id`, update every matching reference in `skills.md` in the same confirmed write.
 
