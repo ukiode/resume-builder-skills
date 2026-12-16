@@ -1,0 +1,7 @@
+interface:
+  display_name: "Resume Builder Match"
+  short_description: "Evaluate a Job Description against your Experience Database and produce a Match Brief"
+  default_prompt: "Use $resume-builder-match to evaluate a Job Description against my Experience Database and draft a Match Brief."
+
+policy:
+  allow_implicit_invocation: true

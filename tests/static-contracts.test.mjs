@@ -113,20 +113,24 @@ function extractMarkdownLinks(markdown) {
 }
 
 describe("Unified repository layout contracts", () => {
-  it("stores the canonical Experience Database schema once at schema/database-schema.md with zero duplicates", () => {
-    const canonicalPath = path.join(REPO_ROOT, "schema", "database-schema.md");
-    assert.equal(
-      fs.existsSync(canonicalPath),
-      true,
-      "Expected canonical schema at schema/database-schema.md"
-    );
-
+  it("stores canonical shared schemas once at schema/ with zero duplicates", () => {
+    const requiredSchemas = ["database-schema.md", "match-brief-schema.md"];
     const allFiles = walkFiles(REPO_ROOT);
-    const schemaCopies = allFiles
-      .filter((f) => path.basename(f) === "database-schema.md")
-      .map(toRepoRelPath);
 
-    assert.deepEqual(schemaCopies, ["schema/database-schema.md"]);
+    for (const schemaName of requiredSchemas) {
+      const canonicalPath = path.join(REPO_ROOT, "schema", schemaName);
+      assert.equal(
+        fs.existsSync(canonicalPath),
+        true,
+        `Expected canonical schema at schema/${schemaName}`
+      );
+
+      const schemaCopies = allFiles
+        .filter((f) => path.basename(f) === schemaName)
+        .map(toRepoRelPath);
+
+      assert.deepEqual(schemaCopies, [`schema/${schemaName}`]);
+    }
   });
 
   it("includes domain glossary and ADR-0001 through ADR-0004", () => {
@@ -153,7 +157,9 @@ describe("Unified repository layout contracts", () => {
       .filter((d) => d.isDirectory())
       .map((d) => d.name);
 
-    assert.ok(skillDirs.length >= 1, "Expected at least one skill directory under skills/");
+    assert.ok(skillDirs.length >= 2, "Expected resume-builder-interview and resume-builder-match under skills/");
+    assert.ok(skillDirs.includes("resume-builder-interview"), "Missing skills/resume-builder-interview");
+    assert.ok(skillDirs.includes("resume-builder-match"), "Missing skills/resume-builder-match");
 
     for (const dirName of skillDirs) {
       const skillFile = path.join(skillsDir, dirName, "SKILL.md");
