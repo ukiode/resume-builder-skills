@@ -9,6 +9,10 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 
 const IGNORED_DIRS = new Set([".git", "node_modules", "experience-db"]);
 
+function toRepoRelPath(filePath) {
+  return path.relative(REPO_ROOT, filePath).replace(/\\/g, "/");
+}
+
 function walkFiles(dir) {
   const results = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -60,12 +64,8 @@ function parseFrontmatter(content) {
       currentKey = key;
       blockMode = true;
       blockLines = [];
-    } else if (val === "") {
-      data[key] = {};
-      currentKey = key;
-    } else {
+    } else if (val !== "") {
       data[key] = val.replace(/^["']|["']$/g, "");
-      currentKey = key;
     }
   }
   flushBlock();
@@ -124,7 +124,7 @@ describe("Unified repository layout contracts", () => {
     const allFiles = walkFiles(REPO_ROOT);
     const schemaCopies = allFiles
       .filter((f) => path.basename(f) === "database-schema.md")
-      .map((f) => path.relative(REPO_ROOT, f).replace(/\\/g, "/"));
+      .map(toRepoRelPath);
 
     assert.deepEqual(schemaCopies, ["schema/database-schema.md"]);
   });
@@ -214,9 +214,9 @@ describe("Unified repository layout contracts", () => {
         const resolved = path.resolve(path.dirname(mdFile), filePart);
         if (!fs.existsSync(resolved)) {
           broken.push({
-            source: path.relative(REPO_ROOT, mdFile).replace(/\\/g, "/"),
+            source: toRepoRelPath(mdFile),
             link,
-            resolved: path.relative(REPO_ROOT, resolved).replace(/\\/g, "/"),
+            resolved: toRepoRelPath(resolved),
           });
         }
       }

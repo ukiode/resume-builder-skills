@@ -42,7 +42,7 @@ Every session enforces four non-negotiable rules:
 
 ## Installation
 
-`skills/resume-builder-interview/` is 100% self-contained (zero external links escaping the folder, zero required helper scripts). Copy that single directory into your agent's global or workspace skills folder.
+The canonical **Experience Database** schema lives at [`schema/database-schema.md`](schema/database-schema.md) at the repository root. When installing `resume-builder-interview` manually into a flat skill directory, copy both `skills/resume-builder-interview/` and `schema/database-schema.md` into `<skill-dir>/schema/`.
 
 First, clone this repository locally:
 
@@ -69,24 +69,29 @@ Copy into whichever agent(s) you use:
 
 ```bash
 # Antigravity (global)
-mkdir -p ~/.gemini/config/skills
-cp -R skills/resume-builder-interview ~/.gemini/config/skills/
+mkdir -p ~/.gemini/config/skills/resume-builder-interview/schema
+cp -R skills/resume-builder-interview/* ~/.gemini/config/skills/resume-builder-interview/
+cp schema/database-schema.md ~/.gemini/config/skills/resume-builder-interview/schema/
 
 # Claude Code (global)
-mkdir -p ~/.claude/skills
-cp -R skills/resume-builder-interview ~/.claude/skills/
+mkdir -p ~/.claude/skills/resume-builder-interview/schema
+cp -R skills/resume-builder-interview/* ~/.claude/skills/resume-builder-interview/
+cp schema/database-schema.md ~/.claude/skills/resume-builder-interview/schema/
 
 # Cursor (global)
-mkdir -p ~/.cursor/skills
-cp -R skills/resume-builder-interview ~/.cursor/skills/
+mkdir -p ~/.cursor/skills/resume-builder-interview/schema
+cp -R skills/resume-builder-interview/* ~/.cursor/skills/resume-builder-interview/
+cp schema/database-schema.md ~/.cursor/skills/resume-builder-interview/schema/
 
 # Codex (global)
-mkdir -p ~/.agents/skills
-cp -R skills/resume-builder-interview ~/.agents/skills/
+mkdir -p ~/.agents/skills/resume-builder-interview/schema
+cp -R skills/resume-builder-interview/* ~/.agents/skills/resume-builder-interview/
+cp schema/database-schema.md ~/.agents/skills/resume-builder-interview/schema/
 
 # Gemini CLI (global)
-mkdir -p ~/.gemini/skills
-cp -R skills/resume-builder-interview ~/.gemini/skills/
+mkdir -p ~/.gemini/skills/resume-builder-interview/schema
+cp -R skills/resume-builder-interview/* ~/.gemini/skills/resume-builder-interview/
+cp schema/database-schema.md ~/.gemini/skills/resume-builder-interview/schema/
 ```
 
 ### Windows (PowerShell)
@@ -95,24 +100,29 @@ Copy into whichever agent(s) you use:
 
 ```powershell
 # Antigravity (global)
-New-Item -ItemType Directory -Force "$HOME\.gemini\config\skills" | Out-Null
-Copy-Item -Recurse -Force "skills\resume-builder-interview" "$HOME\.gemini\config\skills\"
+New-Item -ItemType Directory -Force "$HOME\.gemini\config\skills\resume-builder-interview\schema" | Out-Null
+Copy-Item -Recurse -Force "skills\resume-builder-interview\*" "$HOME\.gemini\config\skills\resume-builder-interview\"
+Copy-Item -Force "schema\database-schema.md" "$HOME\.gemini\config\skills\resume-builder-interview\schema\"
 
 # Claude Code (global)
-New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse -Force "skills\resume-builder-interview" "$HOME\.claude\skills\"
+New-Item -ItemType Directory -Force "$HOME\.claude\skills\resume-builder-interview\schema" | Out-Null
+Copy-Item -Recurse -Force "skills\resume-builder-interview\*" "$HOME\.claude\skills\resume-builder-interview\"
+Copy-Item -Force "schema\database-schema.md" "$HOME\.claude\skills\resume-builder-interview\schema\"
 
 # Cursor (global)
-New-Item -ItemType Directory -Force "$HOME\.cursor\skills" | Out-Null
-Copy-Item -Recurse -Force "skills\resume-builder-interview" "$HOME\.cursor\skills\"
+New-Item -ItemType Directory -Force "$HOME\.cursor\skills\resume-builder-interview\schema" | Out-Null
+Copy-Item -Recurse -Force "skills\resume-builder-interview\*" "$HOME\.cursor\skills\resume-builder-interview\"
+Copy-Item -Force "schema\database-schema.md" "$HOME\.cursor\skills\resume-builder-interview\schema\"
 
 # Codex (global)
-New-Item -ItemType Directory -Force "$HOME\.agents\skills" | Out-Null
-Copy-Item -Recurse -Force "skills\resume-builder-interview" "$HOME\.agents\skills\"
+New-Item -ItemType Directory -Force "$HOME\.agents\skills\resume-builder-interview\schema" | Out-Null
+Copy-Item -Recurse -Force "skills\resume-builder-interview\*" "$HOME\.agents\skills\resume-builder-interview\"
+Copy-Item -Force "schema\database-schema.md" "$HOME\.agents\skills\resume-builder-interview\schema\"
 
 # Gemini CLI (global)
-New-Item -ItemType Directory -Force "$HOME\.gemini\skills" | Out-Null
-Copy-Item -Recurse -Force "skills\resume-builder-interview" "$HOME\.gemini\skills\"
+New-Item -ItemType Directory -Force "$HOME\.gemini\skills\resume-builder-interview\schema" | Out-Null
+Copy-Item -Recurse -Force "skills\resume-builder-interview\*" "$HOME\.gemini\skills\resume-builder-interview\"
+Copy-Item -Force "schema\database-schema.md" "$HOME\.gemini\skills\resume-builder-interview\schema\"
 ```
 
 ### Chat-Only Web AI Fallback (ChatGPT, Claude Web, Gemini Web)
