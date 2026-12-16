@@ -1,6 +1,6 @@
 # Guided Interviewing Reference
 
-Adaptive questioning techniques for capturing rich, truthful **Experience Entries** without turning the session into a tedious form or interrogation. See [`../SKILL.md`](../SKILL.md) for the workflow and guardrails, and [`database-schema.md`](database-schema.md) for output schemas.
+Adaptive questioning techniques for capturing rich, truthful **Experience Entries** without turning the session into a tedious form or interrogation. See [`../SKILL.md`](../SKILL.md) for the workflow, guardrails, and shared schema resolution, and [`../../../schema/database-schema.md`](../../../schema/database-schema.md) for output schemas.
 
 ## Core Probing Lenses
 

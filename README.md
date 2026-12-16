@@ -119,7 +119,7 @@ Copy-Item -Recurse -Force "skills\resume-builder-interview" "$HOME\.gemini\skill
 
 Because `resume-builder-interview` is pure Markdown with no scripts, you can run the exact same workflow in any web chat without filesystem access:
 
-1. Paste [`skills/resume-builder-interview/SKILL.md`](skills/resume-builder-interview/SKILL.md) into a new chat (along with the relevant reference files from [`skills/resume-builder-interview/references/`](skills/resume-builder-interview/references/) as needed).
+1. Paste [`skills/resume-builder-interview/SKILL.md`](skills/resume-builder-interview/SKILL.md) into a new chat (along with [`schema/database-schema.md`](schema/database-schema.md) and the relevant reference files from [`skills/resume-builder-interview/references/`](skills/resume-builder-interview/references/) as needed).
 2. If you already have an Experience Database, paste your current `profile.md`, `skills.md`, `industry-guide.md` (if any), and the target entry file (when updating) or your source resume/notes (when importing).
 3. Answer the interview questions and review the **Draft Summary**. Once you confirm, the AI outputs each new or updated Markdown file in a labeled fenced code block for you to save into your private local folder.
 
@@ -187,7 +187,7 @@ Explore [`examples/experience-db/`](examples/experience-db/) for a complete, sch
   - **Leadership**: [`2022-portland-data-for-good-chapter-co-lead.md`](examples/experience-db/leadership/2022-portland-data-for-good-chapter-co-lead.md)
   - **Credentials**: [`2024-open-analytics-council-certified-analytics-engineer.md`](examples/experience-db/credentials/2024-open-analytics-council-certified-analytics-engineer.md)
 
-For exact field definitions and templates, see [`skills/resume-builder-interview/references/database-schema.md`](skills/resume-builder-interview/references/database-schema.md) and [`skills/resume-builder-interview/references/templates.md`](skills/resume-builder-interview/references/templates.md).
+For exact field definitions and templates, see [`schema/database-schema.md`](schema/database-schema.md) and [`skills/resume-builder-interview/references/templates.md`](skills/resume-builder-interview/references/templates.md).
 
 ## Roadmap (v2+)
 

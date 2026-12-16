@@ -1,6 +1,6 @@
 # Experience Database Schema
 
-Static directory layout, file schemas, and Skill Index synchronization rules for the plain-text, workspace-local **Experience Database**. For workflow steps and guardrails, see [`../SKILL.md`](../SKILL.md); for copy-ready templates, see [`templates.md`](templates.md); for probing techniques, see [`interview-guide.md`](interview-guide.md).
+Static directory layout, file schemas, and Skill Index synchronization rules for the plain-text, workspace-local **Experience Database**. For interviewer workflow steps and guardrails, see [`../skills/resume-builder-interview/SKILL.md`](../skills/resume-builder-interview/SKILL.md); for copy-ready templates, see [`../skills/resume-builder-interview/references/templates.md`](../skills/resume-builder-interview/references/templates.md); for probing techniques, see [`../skills/resume-builder-interview/references/interview-guide.md`](../skills/resume-builder-interview/references/interview-guide.md).
 
 ## Directory Layout
 
@@ -42,7 +42,7 @@ Stores safe personal contact details, public links, optional eligibility context
 | `last_updated` | Yes | `YYYY-MM-DD` | ISO date of the most recent confirmed edit. |
 
 - Omit unprovided optional fields or leave empty collections (`[]`) / empty strings (`""`); record only confirmed values.
-- Store only resume-safe details (see the **Safe Profile & Privacy Boundary** guardrail in [`../SKILL.md`](../SKILL.md)).
+- Store only resume-safe details (see the **Safe Profile & Privacy Boundary** guardrail in [`../skills/resume-builder-interview/SKILL.md`](../skills/resume-builder-interview/SKILL.md)).
 
 ### Narrative Body Sections
 
@@ -63,7 +63,7 @@ Optional user-owned Markdown document that tunes future interviews to a specific
 | `last_updated` | Yes (scaffolded files) | `YYYY-MM-DD` | ISO date of creation or last edit. |
 
 - Copied user-authored Markdown guides may keep their existing frontmatter or remain frontmatter-less unless the user approves prepending minimal frontmatter in the Draft Summary.
-- Scaffolded starter guides include the four core sections defined in [`templates.md`](templates.md).
+- Scaffolded starter guides include the four core sections defined in [`../skills/resume-builder-interview/references/templates.md`](../skills/resume-builder-interview/references/templates.md).
 
 ## `skills.md` (Skill Index) Schema
 

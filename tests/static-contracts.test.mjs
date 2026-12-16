@@ -1,0 +1,231 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, "..");
+
+const IGNORED_DIRS = new Set([".git", "node_modules", "experience-db"]);
+
+function walkFiles(dir) {
+  const results = [];
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (IGNORED_DIRS.has(entry.name)) continue;
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walkFiles(fullPath));
+    } else if (entry.isFile()) {
+      results.push(fullPath);
+    }
+  }
+  return results;
+}
+
+function parseFrontmatter(content) {
+  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!match) return null;
+
+  const lines = match[1].split(/\r?\n/);
+  const data = {};
+  let currentKey = null;
+  let blockMode = false;
+  let blockLines = [];
+
+  const flushBlock = () => {
+    if (currentKey && blockMode) {
+      data[currentKey] = blockLines.join(" ").trim();
+      blockMode = false;
+      blockLines = [];
+      currentKey = null;
+    }
+  };
+
+  for (const line of lines) {
+    if (blockMode) {
+      if (/^[ \t]+/.test(line) || line.trim() === "") {
+        if (line.trim() !== "") blockLines.push(line.trim());
+        continue;
+      }
+      flushBlock();
+    }
+
+    const kv = line.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
+    if (!kv) continue;
+    const [, key, rawVal] = kv;
+    const val = rawVal.trim();
+
+    if (val === ">" || val === ">-" || val === "|" || val === "|-") {
+      currentKey = key;
+      blockMode = true;
+      blockLines = [];
+    } else if (val === "") {
+      data[key] = {};
+      currentKey = key;
+    } else {
+      data[key] = val.replace(/^["']|["']$/g, "");
+      currentKey = key;
+    }
+  }
+  flushBlock();
+  return data;
+}
+
+function stripFencedAndInlineCode(markdown) {
+  const lines = markdown.split(/\r?\n/);
+  const kept = [];
+  let inFence = false;
+  let fenceChar = "";
+  let fenceLen = 0;
+
+  for (const line of lines) {
+    const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
+    if (fenceMatch) {
+      const marker = fenceMatch[1];
+      if (!inFence) {
+        inFence = true;
+        fenceChar = marker[0];
+        fenceLen = marker.length;
+      } else if (marker[0] === fenceChar && marker.length >= fenceLen) {
+        inFence = false;
+      }
+      continue;
+    }
+    if (!inFence) {
+      kept.push(line.replace(/`[^`]*`/g, ""));
+    }
+  }
+  return kept.join("\n");
+}
+
+function extractMarkdownLinks(markdown) {
+  const cleaned = stripFencedAndInlineCode(markdown);
+  const links = [];
+  const regex = /!?\[[^\]]*\]\(([^)]+)\)/g;
+  let match;
+  while ((match = regex.exec(cleaned)) !== null) {
+    const rawTarget = match[1].trim();
+    const target = rawTarget.split(/\s+/)[0].replace(/^<|>$/g, "");
+    if (target) links.push(target);
+  }
+  return links;
+}
+
+describe("Unified repository layout contracts", () => {
+  it("stores the canonical Experience Database schema once at schema/database-schema.md with zero duplicates", () => {
+    const canonicalPath = path.join(REPO_ROOT, "schema", "database-schema.md");
+    assert.equal(
+      fs.existsSync(canonicalPath),
+      true,
+      "Expected canonical schema at schema/database-schema.md"
+    );
+
+    const allFiles = walkFiles(REPO_ROOT);
+    const schemaCopies = allFiles
+      .filter((f) => path.basename(f) === "database-schema.md")
+      .map((f) => path.relative(REPO_ROOT, f).replace(/\\/g, "/"));
+
+    assert.deepEqual(schemaCopies, ["schema/database-schema.md"]);
+  });
+
+  it("includes domain glossary and ADR-0001 through ADR-0004", () => {
+    const requiredDocs = [
+      "GLOSSARY.md",
+      "docs/adr/0001-single-writer-experience-database.md",
+      "docs/adr/0002-colocate-v2-artifacts-in-db-root.md",
+      "docs/adr/0003-typst-single-source-pdf-pipeline.md",
+      "docs/adr/0004-unified-suite-distribution.md",
+    ];
+
+    for (const relPath of requiredDocs) {
+      const fullPath = path.join(REPO_ROOT, relPath);
+      assert.equal(fs.existsSync(fullPath), true, `Missing required doc: ${relPath}`);
+      const content = fs.readFileSync(fullPath, "utf8").trim();
+      assert.ok(content.length > 0, `Empty required doc: ${relPath}`);
+    }
+  });
+
+  it("validates agentskills.io frontmatter on every skill SKILL.md", () => {
+    const skillsDir = path.join(REPO_ROOT, "skills");
+    const skillDirs = fs
+      .readdirSync(skillsDir, { withFileTypes: true })
+      .filter((d) => d.isDirectory())
+      .map((d) => d.name);
+
+    assert.ok(skillDirs.length >= 1, "Expected at least one skill directory under skills/");
+
+    for (const dirName of skillDirs) {
+      const skillFile = path.join(skillsDir, dirName, "SKILL.md");
+      assert.equal(fs.existsSync(skillFile), true, `Missing SKILL.md in skills/${dirName}`);
+
+      const content = fs.readFileSync(skillFile, "utf8");
+      const fm = parseFrontmatter(content);
+      assert.ok(fm, `Missing or malformed YAML frontmatter in skills/${dirName}/SKILL.md`);
+
+      assert.equal(
+        fm.name,
+        dirName,
+        `Frontmatter name "${fm.name}" must match directory name "${dirName}"`
+      );
+      assert.match(
+        fm.name,
+        /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+        `Skill name "${fm.name}" must be lowercase kebab-case`
+      );
+      assert.ok(
+        fm.name.length <= 64,
+        `Skill name "${fm.name}" exceeds 64-character agentskills.io limit`
+      );
+
+      assert.equal(
+        typeof fm.description,
+        "string",
+        `Missing frontmatter description in skills/${dirName}/SKILL.md`
+      );
+      assert.ok(
+        fm.description.length > 0 && fm.description.length <= 1024,
+        `Skill description in skills/${dirName}/SKILL.md must be 1..1024 chars`
+      );
+    }
+  });
+
+  it("has zero broken relative links across all Markdown files in the unified suite", () => {
+    const mdFiles = walkFiles(REPO_ROOT).filter((f) => f.endsWith(".md"));
+    const broken = [];
+
+    for (const mdFile of mdFiles) {
+      const content = fs.readFileSync(mdFile, "utf8");
+      const links = extractMarkdownLinks(content);
+
+      for (const link of links) {
+        if (
+          link.startsWith("http://") ||
+          link.startsWith("https://") ||
+          link.startsWith("mailto:") ||
+          link.startsWith("#")
+        ) {
+          continue;
+        }
+
+        const [filePart] = link.split("#");
+        if (!filePart) continue;
+
+        const resolved = path.resolve(path.dirname(mdFile), filePart);
+        if (!fs.existsSync(resolved)) {
+          broken.push({
+            source: path.relative(REPO_ROOT, mdFile).replace(/\\/g, "/"),
+            link,
+            resolved: path.relative(REPO_ROOT, resolved).replace(/\\/g, "/"),
+          });
+        }
+      }
+    }
+
+    assert.deepEqual(
+      broken,
+      [],
+      `Found broken relative links:\n${JSON.stringify(broken, null, 2)}`
+    );
+  });
+});

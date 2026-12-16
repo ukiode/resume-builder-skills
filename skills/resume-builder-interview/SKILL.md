@@ -25,6 +25,14 @@ Apply these rules on every turn and branch:
 3. **Confirmation Gate**: Before creating or modifying any file on disk, present a concise **Draft Summary** of proposed file paths and contents and wait for explicit user confirmation. Write zero files before confirmation.
 4. **Conversational Pacing**: Ask 1–3 focused, adaptive questions per turn, skip anything already answered, and cap follow-up probing at ~2–3 rounds per entry (or per import batch).
 
+## Shared Schema Resolution
+
+Whenever a step references the canonical **Experience Database** schema (`database-schema.md`), resolve it relative to this skill's directory in order:
+
+1. [`../../schema/database-schema.md`](../../schema/database-schema.md) — unified repository or plugin layout.
+2. `schema/database-schema.md` — flat-installed skill directory with materialized shared schemas.
+3. `references/database-schema.md` — bundled flat-installed fallback.
+
 ## Step 1: Discover Existing Experience Database
 
 Resolve the database strictly relative to the active workspace (stay within workspace-relative paths; never read or default to global home directories):
@@ -46,7 +54,7 @@ Branch on the result:
 
 ## Step 2: First-Run Initialization
 
-Before drafting or writing initial files, read [`references/database-schema.md`](references/database-schema.md) for field definitions and [`references/templates.md`](references/templates.md) for copy-ready templates.
+Before drafting or writing initial files, read [`../../schema/database-schema.md`](../../schema/database-schema.md) for field definitions and [`references/templates.md`](references/templates.md) for copy-ready templates.
 
 ### 2.1 Confirm Destination Location
 
@@ -81,12 +89,12 @@ Ask whether the user wants industry-specific guidance so future interviews adapt
    - Chosen Industry Guide option (including whether frontmatter will be prepended if copying a frontmatter-less file)
    - Note that `skills.md` initializes with empty tables and zero pre-filled skills
 2. Ask the user to confirm or request edits. **Wait for explicit confirmation before writing anything.**
-3. After confirmation, write the confirmed files following [`references/database-schema.md`](references/database-schema.md) and [`references/templates.md`](references/templates.md):
+3. After confirmation, write the confirmed files following [`../../schema/database-schema.md`](../../schema/database-schema.md) and [`references/templates.md`](references/templates.md):
    - `<db-root>/profile.md`
    - `<db-root>/industry-guide.md` (only when copying or scaffolding)
    - `<db-root>/skills.md`
 
-**Done when** every confirmed initial file is written cleanly to disk in conformance with [`references/database-schema.md`](references/database-schema.md), containing only confirmed, privacy-safe user data.
+**Done when** every confirmed initial file is written cleanly to disk in conformance with [`../../schema/database-schema.md`](../../schema/database-schema.md), containing only confirmed, privacy-safe user data.
 
 ## Step 3: Choose Session Goal
 
@@ -104,7 +112,7 @@ Ask whether the user wants industry-specific guidance so future interviews adapt
 
 ## Step 4: Guided Q&A Experience Capture
 
-Before probing or drafting, read [`references/interview-guide.md`](references/interview-guide.md) for probing lenses, Industry Guide adaptation, honest scope proxies, and category-specific angles, plus [`references/database-schema.md`](references/database-schema.md) and [`references/templates.md`](references/templates.md) for the Experience Entry schema, slug rules, and Skill Index synchronization rules.
+Before probing or drafting, read [`references/interview-guide.md`](references/interview-guide.md) for probing lenses, Industry Guide adaptation, honest scope proxies, and category-specific angles, plus [`../../schema/database-schema.md`](../../schema/database-schema.md) and [`references/templates.md`](references/templates.md) for the Experience Entry schema, slug rules, and Skill Index synchronization rules.
 
 ### 4.1 Gather Entry Basics
 
@@ -118,7 +126,7 @@ Follow the probing lenses, **Industry Guide Adaptation** rules (whenever an acti
 
 Present a concise **Draft Summary** before writing any file:
 
-- Proposed slugged file path (`<db-root>/<category>/<id>.md`) and all required frontmatter fields per [`references/database-schema.md`](references/database-schema.md) (including `status` and `last_updated`).
+- Proposed slugged file path (`<db-root>/<category>/<id>.md`) and all required frontmatter fields per [`../../schema/database-schema.md`](../../schema/database-schema.md) (including `status` and `last_updated`).
 - Summary of Context, Contributions & Evidence blocks, optional Raw Notes, and Open Gaps.
 - Proposed `<db-root>/skills.md` **Proven Skills** sync updates (category, skill, proficiency/notes, and supporting `<id>`), confirming that existing notes and `## Standalone Skills` remain untouched.
 
@@ -128,15 +136,15 @@ Ask the user to confirm or request edits. **Wait for explicit confirmation befor
 
 After confirmation:
 
-1. Create `<db-root>/<category>/` if needed and write `<db-root>/<category>/<id>.md` conforming to [`references/database-schema.md`](references/database-schema.md) and [`references/templates.md`](references/templates.md).
-2. Synchronize `<db-root>/skills.md` following the **Synchronization Rules** in [`references/database-schema.md`](references/database-schema.md).
+1. Create `<db-root>/<category>/` if needed and write `<db-root>/<category>/<id>.md` conforming to [`../../schema/database-schema.md`](../../schema/database-schema.md) and [`references/templates.md`](references/templates.md).
+2. Synchronize `<db-root>/skills.md` following the **Synchronization Rules** in [`../../schema/database-schema.md`](../../schema/database-schema.md).
 3. Confirm the saved file paths and offer to record another experience, update an existing record, or wrap up.
 
 **Done when** the confirmed Experience Entry is written to `<db-root>/<category>/<id>.md` with schema-valid frontmatter and rich narrative sections, and `<db-root>/skills.md` is synchronized with matching evidence IDs while preserving existing notes and standalone skills.
 
 ## Step 5: Update & Enrich Existing Records
 
-Before interviewing or editing, read [`references/interview-guide.md`](references/interview-guide.md) and [`references/database-schema.md`](references/database-schema.md). Adapt questions automatically whenever an active Industry Guide exists in the database (loaded in Step 1 or configured/updated in this session).
+Before interviewing or editing, read [`references/interview-guide.md`](references/interview-guide.md) and [`../../schema/database-schema.md`](../../schema/database-schema.md). Adapt questions automatically whenever an active Industry Guide exists in the database (loaded in Step 1 or configured/updated in this session).
 
 ### 5.1 Updating or Enriching an Experience Entry
 
@@ -145,13 +153,13 @@ Before interviewing or editing, read [`references/interview-guide.md`](reference
    - Capture role/entry changes (title, dates, updated `Context`, new `skills` or `domains`), new or enriched `### <Contribution / Initiative Title>` **Evidence Blocks**, and answers to items in `## Open Gaps`.
    - Remove each Open Gap item explicitly answered by the user and integrate the confirmed fact into the right section. Keep unresolved gaps and log any new ones.
    - Set `status: complete` and write `None.` under `## Open Gaps` when zero unresolved gaps remain; otherwise set `status: needs-followup`.
-   - Keep `id` and filename stable per **Slug & ID Naming** in [`references/database-schema.md`](references/database-schema.md).
+   - Keep `id` and filename stable per **Slug & ID Naming** in [`../../schema/database-schema.md`](../../schema/database-schema.md).
 3. **Confirm Draft Summary**: Present a concise **Draft Summary** showing:
    - Target file path (`<db-root>/<category>/<id>.md`) and exact proposed changes (updated frontmatter fields including `status` and refreshed `last_updated`, added/revised Evidence Blocks, resolved/remaining Open Gaps).
    - Proposed `<db-root>/skills.md` sync changes (added/removed skill links and refreshed `last_updated`), or note that `skills.md` stays unchanged if `skills` did not change.
    - Explicit confirmation that unrelated sections in the target entry and all sibling entries remain untouched.
    Wait for explicit user confirmation before modifying any file.
-4. **Apply Surgical Edits**: After confirmation, apply minimal surgical edits to only the confirmed lines/sections in `<db-root>/<category>/<id>.md`, refresh `last_updated` to today's `YYYY-MM-DD`, and synchronize `<db-root>/skills.md` per the **Synchronization Rules** in [`references/database-schema.md`](references/database-schema.md). Leave all sibling entries untouched.
+4. **Apply Surgical Edits**: After confirmation, apply minimal surgical edits to only the confirmed lines/sections in `<db-root>/<category>/<id>.md`, refresh `last_updated` to today's `YYYY-MM-DD`, and synchronize `<db-root>/skills.md` per the **Synchronization Rules** in [`../../schema/database-schema.md`](../../schema/database-schema.md). Leave all sibling entries untouched.
 
 ### 5.2 Updating `profile.md` or the Industry Guide
 
@@ -174,12 +182,12 @@ Use this path when the user wants to log or update skills not tied to a single f
 
 ## Step 7: Seed / Import from Existing Resume or Notes
 
-Use this path when the user supplies an existing resume, LinkedIn export, or unstructured brain-dump notes (pasted directly or referenced by workspace-relative file path). Before extracting or drafting, read [`references/interview-guide.md`](references/interview-guide.md) (especially **Seed / Import Extraction & Gap Auditing** and **Industry Guide Adaptation**), [`references/database-schema.md`](references/database-schema.md), and [`references/templates.md`](references/templates.md).
+Use this path when the user supplies an existing resume, LinkedIn export, or unstructured brain-dump notes (pasted directly or referenced by workspace-relative file path). Before extracting or drafting, read [`references/interview-guide.md`](references/interview-guide.md) (especially **Seed / Import Extraction & Gap Auditing** and **Industry Guide Adaptation**), [`../../schema/database-schema.md`](../../schema/database-schema.md), and [`references/templates.md`](references/templates.md).
 
 ### 7.1 Ingest Source & Audit Gaps
 
 1. Read the pasted text or workspace-relative file(s) provided by the user, omitting any prohibited sensitive identifiers (Guardrail 1).
-2. Check existing entry filenames under `<db-root>/{work,projects,education,leadership,credentials}/`, disambiguate slug collisions per [`references/database-schema.md`](references/database-schema.md), and flag overlapping items to skip or update via Step 5 while keeping existing entries intact.
+2. Check existing entry filenames under `<db-root>/{work,projects,education,leadership,credentials}/`, disambiguate slug collisions per [`../../schema/database-schema.md`](../../schema/database-schema.md), and flag overlapping items to skip or update via Step 5 while keeping existing entries intact.
 3. Extract draft Experience Entries and candidate `## Standalone Skills` strictly from facts in the source material (Guardrail 2), following **Seed / Import Extraction & Gap Auditing** in [`references/interview-guide.md`](references/interview-guide.md).
 4. Present a concise **Extraction & Gap Audit** listing each mapped candidate entry/standalone skill and the specific gaps surfaced from the source.
 
@@ -191,7 +199,7 @@ Interview the user to clarify the highest-impact gaps from the audit, adapting t
 
 Present a concise **Draft Summary** before writing any file:
 
-- Every proposed Experience Entry path (`<db-root>/<category>/<id>.md`), all required frontmatter fields per [`references/database-schema.md`](references/database-schema.md) (including `status` and `last_updated`), summary of drafted `Contributions & Evidence` blocks, and any remaining `Open Gaps` (plus how any overlap with existing entries will be handled).
+- Every proposed Experience Entry path (`<db-root>/<category>/<id>.md`), all required frontmatter fields per [`../../schema/database-schema.md`](../../schema/database-schema.md) (including `status` and `last_updated`), summary of drafted `Contributions & Evidence` blocks, and any remaining `Open Gaps` (plus how any overlap with existing entries will be handled).
 - Proposed `<db-root>/skills.md` updates (`## Proven Skills` rows with matching experience IDs and any candidate `## Standalone Skills` rows), confirming that existing entries, existing skill notes, and existing standalone skills remain untouched.
 
 Ask the user to confirm or request edits. **Wait for explicit confirmation before writing anything.**
@@ -200,8 +208,8 @@ Ask the user to confirm or request edits. **Wait for explicit confirmation befor
 
 After confirmation:
 
-1. Create `<db-root>/<category>/` folders lazily as needed and write each confirmed Experience Entry to `<db-root>/<category>/<id>.md` conforming to [`references/database-schema.md`](references/database-schema.md) and [`references/templates.md`](references/templates.md).
-2. Synchronize `<db-root>/skills.md` in the same confirmed write following the **Synchronization Rules** in [`references/database-schema.md`](references/database-schema.md) (including any confirmed `## Standalone Skills`).
+1. Create `<db-root>/<category>/` folders lazily as needed and write each confirmed Experience Entry to `<db-root>/<category>/<id>.md` conforming to [`../../schema/database-schema.md`](../../schema/database-schema.md) and [`references/templates.md`](references/templates.md).
+2. Synchronize `<db-root>/skills.md` in the same confirmed write following the **Synchronization Rules** in [`../../schema/database-schema.md`](../../schema/database-schema.md) (including any confirmed `## Standalone Skills`).
 3. Confirm all written/updated file paths and offer to enrich any `needs-followup` entry (Step 5), add another experience, or wrap up.
 
 **Done when** every confirmed imported Experience Entry is written to its categorized slugged path with zero fabricated details and explicit `Open Gaps` for unknowns, and `<db-root>/skills.md` is synchronized while preserving existing entries and standalone skills.

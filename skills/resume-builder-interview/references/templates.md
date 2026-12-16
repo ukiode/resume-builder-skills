@@ -1,6 +1,6 @@
 # Experience Database Templates
 
-Copy-ready Markdown templates for initializing and populating an Experience Database. See [`database-schema.md`](database-schema.md) for field definitions and sync rules.
+Copy-ready Markdown templates for initializing and populating an Experience Database. See [`../../../schema/database-schema.md`](../../../schema/database-schema.md) (resolved per [`../SKILL.md`](../SKILL.md)) for field definitions and sync rules.
 
 Remove HTML guidance comments in populated files (`profile.md`, Experience Entries); keep guidance comments in the blank `industry-guide.md` starter template so the user can fill it in later.
 
