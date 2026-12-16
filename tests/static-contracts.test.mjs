@@ -114,7 +114,7 @@ function extractMarkdownLinks(markdown) {
 
 describe("Unified repository layout contracts", () => {
   it("stores canonical shared schemas once at schema/ with zero duplicates", () => {
-    const requiredSchemas = ["database-schema.md", "match-brief-schema.md"];
+    const requiredSchemas = ["database-schema.md", "match-brief-schema.md", "resume-schema.md"];
     const allFiles = walkFiles(REPO_ROOT);
 
     for (const schemaName of requiredSchemas) {
