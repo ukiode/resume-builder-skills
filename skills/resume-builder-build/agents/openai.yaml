@@ -1,0 +1,7 @@
+interface:
+  display_name: "Resume Builder Build"
+  short_description: "Draft a Tailored or Baseline Resume from your Experience Database and compile an ATS-safe Typst PDF"
+  default_prompt: "Use $resume-builder-build to draft a resume from my Experience Database and compile a page-fit verified PDF."
+
+policy:
+  allow_implicit_invocation: true

@@ -157,9 +157,13 @@ describe("Unified repository layout contracts", () => {
       .filter((d) => d.isDirectory())
       .map((d) => d.name);
 
-    assert.ok(skillDirs.length >= 2, "Expected resume-builder-interview and resume-builder-match under skills/");
+    assert.ok(
+      skillDirs.length >= 3,
+      "Expected resume-builder-interview, resume-builder-match, and resume-builder-build under skills/"
+    );
     assert.ok(skillDirs.includes("resume-builder-interview"), "Missing skills/resume-builder-interview");
     assert.ok(skillDirs.includes("resume-builder-match"), "Missing skills/resume-builder-match");
+    assert.ok(skillDirs.includes("resume-builder-build"), "Missing skills/resume-builder-build");
 
     for (const dirName of skillDirs) {
       const skillFile = path.join(skillsDir, dirName, "SKILL.md");
