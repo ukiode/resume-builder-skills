@@ -27,11 +27,11 @@ Apply these rules on every turn and branch:
 
 ## Shared Schema Resolution
 
-Whenever a step references `match-brief-schema.md` or `database-schema.md`, resolve each file relative to this skill's directory in order:
+Whenever a step references `match-brief-schema.md`, resolve it relative to this skill's directory in order:
 
-1. [`../../schema/match-brief-schema.md`](../../schema/match-brief-schema.md) and [`../../schema/database-schema.md`](../../schema/database-schema.md) — unified repository or plugin layout.
-2. `schema/match-brief-schema.md` and `schema/database-schema.md` — flat-installed skill directory with materialized shared schemas.
-3. `references/match-brief-schema.md` and `references/database-schema.md` — bundled flat-installed fallback.
+1. [`../../schema/match-brief-schema.md`](../../schema/match-brief-schema.md) — unified repository or plugin layout.
+2. `schema/match-brief-schema.md` — flat-installed skill directory with materialized shared schemas.
+3. `references/match-brief-schema.md` — bundled flat-installed fallback.
 
 ## Step 1: Discover & Load Experience Database (Read-Only)
 
@@ -65,9 +65,7 @@ Branch on the result:
    - Identify `company` (use `"Confidential"` if unnamed), `role`, and `source` (`"pasted"` or the workspace-relative file path).
    - Separate the **Job Description** into **Must-Have Requirements** (explicitly required skills, experience, domain scope, or credentials) and **Nice-to-Have Requirements** (preferred, bonus, or "plus" items).
 3. **Resolve `<application-slug>`**:
-   - Follow **Application Slug & Re-Run Rules** in [`../../schema/match-brief-schema.md`](../../schema/match-brief-schema.md):
-     - **New Application**: `<YYYY>-<MM>-<company-slug>-<role-slug>` (lowercase ASCII kebab-case; disambiguate collisions with `-2`, `-3`, etc.).
-     - **Existing Application re-run**: Reuse the existing `<application-slug>` to update in place without creating version-suffixed files.
+   - Follow **Application Slug & Re-Run Rules** in [`../../schema/match-brief-schema.md`](../../schema/match-brief-schema.md) to mint a new slug or reuse an existing **Application** directory for an in-place re-run.
 
 **Done when** the verbatim **Job Description**, `company`/`role`/`source` metadata, Must-Have vs. Nice-to-Have requirement lists, and target `<application-slug>` (new or existing) are established.
 
@@ -76,10 +74,7 @@ Branch on the result:
 Read [`../../schema/match-brief-schema.md`](../../schema/match-brief-schema.md) and [`references/templates.md`](references/templates.md) before drafting the **Match Brief**.
 
 1. **Build the Requirement Matrix**:
-   - Evaluate every Must-Have and Nice-to-Have requirement against the loaded **Experience Entries** and `skills.md`:
-     - **`Direct`**: Supported by one or more **Proven Skills** and explicit **Experience Entry** `id`s plus named **Evidence Block** titles (`### <Contribution / Initiative Title>`).
-     - **`Partial / Transferable`**: Supported by adjacent **Experience Entry** evidence, or by a **Standalone Skill** from `skills.md` (explicitly labeled `Standalone Skill — supporting only` and never elevated to `Direct`).
-     - **`Missing / Unverified`**: Absent from the **Experience Database**, or blocked by an unresolved **Open Gap**.
+   - Evaluate every Must-Have and Nice-to-Have requirement against the loaded **Experience Entries** and `skills.md` using the **Evidence Classification Rules** (`Direct`, `Partial / Transferable`, `Missing / Unverified`) in [`../../schema/match-brief-schema.md`](../../schema/match-brief-schema.md), keeping **Standalone Skills** strictly as supporting/partial coverage.
 2. **Assign Qualitative Fit Tier**:
    - Apply the **Qualitative Fit Tier Rubric** in [`../../schema/match-brief-schema.md`](../../schema/match-brief-schema.md) to choose `Strong Fit`, `Good Fit with Gaps`, `Stretch`, or `Weak Fit` and write a candid **Fit Summary & Verdict**.
 3. **Audit Open Gaps (Ranked by JD Impact)**:
