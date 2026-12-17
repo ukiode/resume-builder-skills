@@ -40,6 +40,24 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Stop"
 
+$SkillSpecs = @(
+  @{
+    Name = "resume-builder-interview"
+    Schemas = @("database-schema.md")
+    IncludeRenderAssets = $false
+  },
+  @{
+    Name = "resume-builder-match"
+    Schemas = @("match-brief-schema.md")
+    IncludeRenderAssets = $false
+  },
+  @{
+    Name = "resume-builder-build"
+    Schemas = @("resume-schema.md", "match-brief-schema.md")
+    IncludeRenderAssets = $true
+  }
+)
+
 function Show-Usage {
   @"
 Usage:
@@ -83,21 +101,29 @@ $SuiteRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 
 function Assert-SuiteAssets {
   param([string]$Root)
-  $required = @(
+  $required = New-Object System.Collections.Generic.List[string]
+  foreach ($rel in @(
     "plugin.json",
     ".claude-plugin\plugin.json",
     "LICENSE",
     "README.md",
-    "schema\database-schema.md",
-    "schema\match-brief-schema.md",
-    "schema\resume-schema.md",
     "scripts\render-resume.mjs",
     "templates\resume.typ",
     "templates\fonts\OFL.txt",
-    "skills\resume-builder-interview\SKILL.md",
-    "skills\resume-builder-match\SKILL.md",
-    "skills\resume-builder-build\SKILL.md"
-  )
+    "templates\fonts\PublicSans-Variable.ttf",
+    "templates\fonts\PublicSans-Italic-Variable.ttf"
+  )) {
+    $required.Add($rel)
+  }
+  foreach ($spec in $SkillSpecs) {
+    $required.Add("skills\$($spec.Name)\SKILL.md")
+    foreach ($schemaFile in $spec.Schemas) {
+      $schemaRel = "schema\$schemaFile"
+      if (-not $required.Contains($schemaRel)) {
+        $required.Add($schemaRel)
+      }
+    }
+  }
   foreach ($rel in $required) {
     $full = Join-Path $Root $rel
     if (-not (Test-Path -LiteralPath $full)) {
@@ -183,37 +209,40 @@ function Normalize-Agents {
 function Get-InstallTarget {
   param(
     [string]$AgentName,
-    [string]$InstallScope,
-    [string]$BaseHome,
-    [string]$BaseWorkspace,
+    [hashtable]$Context,
     [bool]$UseFlat
   )
 
   if ($AgentName -eq "antigravity" -and -not $UseFlat) {
-    $pluginPath = if ($InstallScope -eq "global") {
-      Join-Path $BaseHome ".gemini\config\plugins\resume-builder"
+    $pluginPath = if ($Context.Scope -eq "global") {
+      Join-Path $Context.Home ".gemini\config\plugins\resume-builder"
     } else {
-      Join-Path $BaseWorkspace ".agents\plugins\resume-builder"
+      Join-Path $Context.Workspace ".agents\plugins\resume-builder"
     }
     return @{
       Agent = $AgentName
       Layout = "plugin"
       Path = $pluginPath
+      LegacySkillsDir = if ($Context.Scope -eq "global") {
+        Join-Path $Context.Home ".gemini\config\skills"
+      } else {
+        Join-Path $Context.Workspace ".agents\skills"
+      }
     }
   }
 
-  $skillsRoot = switch ("$AgentName`:$InstallScope") {
-    "antigravity:global"    { Join-Path $BaseHome ".gemini\config\skills" }
-    "antigravity:workspace" { Join-Path $BaseWorkspace ".agents\skills" }
-    "claude:global"         { Join-Path $BaseHome ".claude\skills" }
-    "claude:workspace"      { Join-Path $BaseWorkspace ".claude\skills" }
-    "cursor:global"         { Join-Path $BaseHome ".cursor\skills" }
-    "cursor:workspace"      { Join-Path $BaseWorkspace ".cursor\skills" }
-    "codex:global"          { Join-Path $BaseHome ".agents\skills" }
-    "codex:workspace"       { Join-Path $BaseWorkspace ".agents\skills" }
-    "gemini:global"         { Join-Path $BaseHome ".gemini\skills" }
-    "gemini:workspace"      { Join-Path $BaseWorkspace ".gemini\skills" }
-    default { throw "Unhandled target mapping: $AgentName ($InstallScope)" }
+  $skillsRoot = switch ("$AgentName`:$($Context.Scope)") {
+    "antigravity:global"    { Join-Path $Context.Home ".gemini\config\skills" }
+    "antigravity:workspace" { Join-Path $Context.Workspace ".agents\skills" }
+    "claude:global"         { Join-Path $Context.Home ".claude\skills" }
+    "claude:workspace"      { Join-Path $Context.Workspace ".claude\skills" }
+    "cursor:global"         { Join-Path $Context.Home ".cursor\skills" }
+    "cursor:workspace"      { Join-Path $Context.Workspace ".cursor\skills" }
+    "codex:global"          { Join-Path $Context.Home ".agents\skills" }
+    "codex:workspace"       { Join-Path $Context.Workspace ".agents\skills" }
+    "gemini:global"         { Join-Path $Context.Home ".gemini\skills" }
+    "gemini:workspace"      { Join-Path $Context.Workspace ".gemini\skills" }
+    default { throw "Unhandled target mapping: $AgentName ($($Context.Scope))" }
   }
 
   return @{
@@ -226,29 +255,22 @@ function Get-InstallTarget {
 function Install-PluginBundle {
   param(
     [string]$SourceRoot,
-    [string]$PluginDest,
-    [string]$InstallScope,
-    [string]$BaseHome,
-    [string]$BaseWorkspace
+    [hashtable]$Target
   )
-  Reset-Directory -Path $PluginDest
+  $pluginDest = $Target.Path
+  Reset-Directory -Path $pluginDest
 
   foreach ($fileName in @("plugin.json", "LICENSE", "README.md")) {
-    Copy-Item -LiteralPath (Join-Path $SourceRoot $fileName) -Destination (Join-Path $PluginDest $fileName) -Force
+    Copy-Item -LiteralPath (Join-Path $SourceRoot $fileName) -Destination (Join-Path $pluginDest $fileName) -Force
   }
   foreach ($dirName in @(".claude-plugin", "skills", "schema", "templates", "scripts")) {
-    Copy-DirectoryContents -SourceDir (Join-Path $SourceRoot $dirName) -DestDir (Join-Path $PluginDest $dirName)
+    Copy-DirectoryContents -SourceDir (Join-Path $SourceRoot $dirName) -DestDir (Join-Path $pluginDest $dirName)
   }
 
-  Write-Output "Installed plugin bundle (resume-builder) -> $PluginDest"
+  Write-Output "Installed plugin bundle (resume-builder) -> $pluginDest"
 
-  $legacySkillsBase = if ($InstallScope -eq "global") {
-    Join-Path $BaseHome ".gemini\config\skills"
-  } else {
-    Join-Path $BaseWorkspace ".agents\skills"
-  }
-  foreach ($skillName in @("resume-builder-interview", "resume-builder-match", "resume-builder-build")) {
-    $legacyDir = Join-Path $legacySkillsBase $skillName
+  foreach ($spec in $SkillSpecs) {
+    $legacyDir = Join-Path $Target.LegacySkillsDir $spec.Name
     if (Test-Path -LiteralPath $legacyDir) {
       Write-Output "Note: Legacy flat skill folder exists at $legacyDir; remove it if you want only the plugin bundle active."
     }
@@ -262,25 +284,7 @@ function Install-FlatSkills {
   )
   New-Item -ItemType Directory -Force -Path $SkillsRoot | Out-Null
 
-  $skillSpecs = @(
-    @{
-      Name = "resume-builder-interview"
-      Schemas = @("database-schema.md")
-      IncludeRenderAssets = $false
-    },
-    @{
-      Name = "resume-builder-match"
-      Schemas = @("match-brief-schema.md")
-      IncludeRenderAssets = $false
-    },
-    @{
-      Name = "resume-builder-build"
-      Schemas = @("resume-schema.md", "match-brief-schema.md")
-      IncludeRenderAssets = $true
-    }
-  )
-
-  foreach ($spec in $skillSpecs) {
+  foreach ($spec in $SkillSpecs) {
     $skillDest = Join-Path $SkillsRoot $spec.Name
     Reset-Directory -Path $skillDest
     Copy-DirectoryContents -SourceDir (Join-Path $SourceRoot "skills\$($spec.Name)") -DestDir $skillDest
@@ -303,12 +307,15 @@ function Install-FlatSkills {
 try {
   Assert-SuiteAssets -Root $SuiteRoot
   $agents = Normalize-Agents -RawAgents $Agent
-  $effectiveHome = Resolve-EffectiveHome -Override $HomeDir
-  $effectiveWorkspace = Resolve-WorkspacePath $Workspace
+  $installContext = @{
+    Scope = $Scope
+    Home = Resolve-EffectiveHome -Override $HomeDir
+    Workspace = Resolve-WorkspacePath $Workspace
+  }
 
   $installedKeys = @{}
   foreach ($agentName in $agents) {
-    $target = Get-InstallTarget -AgentName $agentName -InstallScope $Scope -BaseHome $effectiveHome -BaseWorkspace $effectiveWorkspace -UseFlat ([bool]$Flat)
+    $target = Get-InstallTarget -AgentName $agentName -Context $installContext -UseFlat ([bool]$Flat)
     $dedupeKey = "$($target.Layout)|$([System.IO.Path]::GetFullPath($target.Path))"
     if ($installedKeys.ContainsKey($dedupeKey)) {
       Write-Output "Skipping duplicate target for $($agentName): $($target.Path)"
@@ -317,7 +324,7 @@ try {
     $installedKeys[$dedupeKey] = $true
 
     if ($target.Layout -eq "plugin") {
-      Install-PluginBundle -SourceRoot $SuiteRoot -PluginDest $target.Path -InstallScope $Scope -BaseHome $effectiveHome -BaseWorkspace $effectiveWorkspace
+      Install-PluginBundle -SourceRoot $SuiteRoot -Target $target
     } else {
       Install-FlatSkills -SourceRoot $SuiteRoot -SkillsRoot $target.Path
     }

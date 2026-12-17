@@ -11,6 +11,12 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 const PS_INSTALLER = path.join(REPO_ROOT, "install.ps1");
 const SH_INSTALLER = path.join(REPO_ROOT, "install.sh");
 
+const SKILL_SCHEMA_CONTRACTS = [
+  { name: "resume-builder-interview", schemas: ["database-schema.md"] },
+  { name: "resume-builder-match", schemas: ["match-brief-schema.md"] },
+  { name: "resume-builder-build", schemas: ["resume-schema.md", "match-brief-schema.md"] },
+];
+
 const tempDirsToClean = [];
 
 afterEach(() => {
@@ -69,25 +75,6 @@ function toPosixPath(filePath) {
     return `/${driveMatch[1].toLowerCase()}/${driveMatch[2]}`;
   }
   return normalized;
-}
-
-function runPowerShellInstaller(psBin, args, envOverrides = {}) {
-  return spawnSync(psBin, ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", PS_INSTALLER, ...args], {
-    cwd: REPO_ROOT,
-    encoding: "utf8",
-    env: { ...process.env, ...envOverrides },
-    windowsHide: true,
-  });
-}
-
-function runPosixInstaller(shBin, args, envOverrides = {}) {
-  const posixScript = toPosixPath(SH_INSTALLER);
-  return spawnSync(shBin, [posixScript, ...args], {
-    cwd: REPO_ROOT,
-    encoding: "utf8",
-    env: { ...process.env, ...envOverrides },
-    windowsHide: true,
-  });
 }
 
 function assertNoSymlinks(rootDir) {
@@ -193,6 +180,24 @@ function verifyInstalledRenderCli(renderCliPath, hasTypst) {
   }
 }
 
+function verifyInstalledSkills({ skillsBaseDir, expectedSchemaDirFor, expectedRenderCli, hasTypst }) {
+  for (const contract of SKILL_SCHEMA_CONTRACTS) {
+    const skillDir = path.join(skillsBaseDir, contract.name);
+    assert.equal(fs.existsSync(path.join(skillDir, "SKILL.md")), true, `Missing SKILL.md in ${skillDir}`);
+    for (const schemaName of contract.schemas) {
+      const resolved = resolveSkillSchema(skillDir, schemaName);
+      assert.ok(resolved, `Skill ${contract.name} failed to resolve ${schemaName}`);
+      assert.equal(path.resolve(resolved), path.resolve(expectedSchemaDirFor(skillDir), schemaName));
+    }
+  }
+
+  const buildDir = path.join(skillsBaseDir, "resume-builder-build");
+  const renderCli = resolveBuildRenderCli(buildDir);
+  assert.ok(renderCli, `Failed to resolve render CLI from ${buildDir}`);
+  assert.equal(path.resolve(renderCli), path.resolve(expectedRenderCli(buildDir)));
+  verifyInstalledRenderCli(renderCli, hasTypst);
+}
+
 function verifyPluginLayout(pluginDir, hasTypst) {
   assert.equal(fs.existsSync(pluginDir), true, `Missing plugin dir: ${pluginDir}`);
   assertNoSymlinks(pluginDir);
@@ -200,41 +205,18 @@ function verifyPluginLayout(pluginDir, hasTypst) {
   const pluginManifest = JSON.parse(fs.readFileSync(path.join(pluginDir, "plugin.json"), "utf8"));
   assert.equal(pluginManifest.name, "resume-builder");
 
-  const interviewDir = path.join(pluginDir, "skills", "resume-builder-interview");
-  const matchDir = path.join(pluginDir, "skills", "resume-builder-match");
-  const buildDir = path.join(pluginDir, "skills", "resume-builder-build");
-
-  for (const dir of [interviewDir, matchDir, buildDir]) {
-    assert.equal(fs.existsSync(path.join(dir, "SKILL.md")), true, `Missing SKILL.md in ${dir}`);
-  }
-
-  assert.equal(
-    path.resolve(resolveSkillSchema(interviewDir, "database-schema.md")),
-    path.resolve(pluginDir, "schema", "database-schema.md")
-  );
-  assert.equal(
-    path.resolve(resolveSkillSchema(matchDir, "match-brief-schema.md")),
-    path.resolve(pluginDir, "schema", "match-brief-schema.md")
-  );
-  assert.equal(
-    path.resolve(resolveSkillSchema(buildDir, "resume-schema.md")),
-    path.resolve(pluginDir, "schema", "resume-schema.md")
-  );
-  assert.equal(
-    path.resolve(resolveSkillSchema(buildDir, "match-brief-schema.md")),
-    path.resolve(pluginDir, "schema", "match-brief-schema.md")
-  );
-
-  const renderCli = resolveBuildRenderCli(buildDir);
-  assert.equal(path.resolve(renderCli), path.resolve(pluginDir, "scripts", "render-resume.mjs"));
-  verifyInstalledRenderCli(renderCli, hasTypst);
+  verifyInstalledSkills({
+    skillsBaseDir: path.join(pluginDir, "skills"),
+    expectedSchemaDirFor: () => path.join(pluginDir, "schema"),
+    expectedRenderCli: () => path.join(pluginDir, "scripts", "render-resume.mjs"),
+    hasTypst,
+  });
 }
 
-function verifyFlatSkillsLayout(skillsDir, hasTypst, { verifyRender = false } = {}) {
+function verifyFlatSkillsLayout(skillsDir, hasTypst) {
   assert.equal(fs.existsSync(skillsDir), true, `Missing skills dir: ${skillsDir}`);
   assertNoSymlinks(skillsDir);
 
-  // Zero shared-folder collisions at flat skills root
   for (const forbidden of ["schema", "scripts", "templates"]) {
     assert.equal(
       fs.existsSync(path.join(skillsDir, forbidden)),
@@ -243,39 +225,82 @@ function verifyFlatSkillsLayout(skillsDir, hasTypst, { verifyRender = false } = 
     );
   }
 
-  const interviewDir = path.join(skillsDir, "resume-builder-interview");
-  const matchDir = path.join(skillsDir, "resume-builder-match");
   const buildDir = path.join(skillsDir, "resume-builder-build");
-
-  for (const dir of [interviewDir, matchDir, buildDir]) {
-    assert.equal(fs.existsSync(path.join(dir, "SKILL.md")), true, `Missing SKILL.md in ${dir}`);
-  }
-
-  assert.equal(
-    path.resolve(resolveSkillSchema(interviewDir, "database-schema.md")),
-    path.resolve(interviewDir, "schema", "database-schema.md")
-  );
-  assert.equal(
-    path.resolve(resolveSkillSchema(matchDir, "match-brief-schema.md")),
-    path.resolve(matchDir, "schema", "match-brief-schema.md")
-  );
-  assert.equal(
-    path.resolve(resolveSkillSchema(buildDir, "resume-schema.md")),
-    path.resolve(buildDir, "schema", "resume-schema.md")
-  );
-  assert.equal(
-    path.resolve(resolveSkillSchema(buildDir, "match-brief-schema.md")),
-    path.resolve(buildDir, "schema", "match-brief-schema.md")
-  );
-
-  const renderCli = resolveBuildRenderCli(buildDir);
-  assert.equal(path.resolve(renderCli), path.resolve(buildDir, "scripts", "render-resume.mjs"));
   assert.equal(fs.existsSync(path.join(buildDir, "templates", "resume.typ")), true);
   assert.equal(fs.existsSync(path.join(buildDir, "templates", "fonts", "OFL.txt")), true);
+  assert.equal(fs.existsSync(path.join(buildDir, "templates", "fonts", "PublicSans-Variable.ttf")), true);
 
-  if (verifyRender) {
-    verifyInstalledRenderCli(renderCli, hasTypst);
-  }
+  verifyInstalledSkills({
+    skillsBaseDir: skillsDir,
+    expectedSchemaDirFor: (skillDir) => path.join(skillDir, "schema"),
+    expectedRenderCli: (dir) => path.join(dir, "scripts", "render-resume.mjs"),
+    hasTypst,
+  });
+}
+
+function defineInstallerParitySuite({ label, runner, formatPath, helpFlag, scopeFlag, agentFlag, homeFlag, workspaceFlag, flatFlag, hasTypst }) {
+  it("deploys global targets for all five agents into isolated fake home without symlinks or collisions", () => {
+    const fakeHome = makeTempDir("installer-home-");
+
+    const unrelatedDir = path.join(fakeHome, ".cursor", "skills", "unrelated-skill");
+    fs.mkdirSync(unrelatedDir, { recursive: true });
+    fs.writeFileSync(path.join(unrelatedDir, "SKILL.md"), "---\nname: unrelated-skill\n---\n", "utf8");
+
+    const res = runner([agentFlag, "all", scopeFlag, "global", homeFlag, formatPath(fakeHome)]);
+    assert.equal(res.status, 0, `${label} failed: ${res.stdout}\n${res.stderr}`);
+
+    verifyPluginLayout(path.join(fakeHome, ".gemini", "config", "plugins", "resume-builder"), hasTypst);
+    verifyFlatSkillsLayout(path.join(fakeHome, ".claude", "skills"), hasTypst);
+    verifyFlatSkillsLayout(path.join(fakeHome, ".cursor", "skills"), hasTypst);
+    verifyFlatSkillsLayout(path.join(fakeHome, ".agents", "skills"), hasTypst);
+    verifyFlatSkillsLayout(path.join(fakeHome, ".gemini", "skills"), hasTypst);
+
+    assert.equal(fs.existsSync(path.join(unrelatedDir, "SKILL.md")), true);
+
+    const rerun = runner([agentFlag, "cursor", scopeFlag, "global", homeFlag, formatPath(fakeHome)]);
+    assert.equal(rerun.status, 0, `${label} rerun failed: ${rerun.stdout}\n${rerun.stderr}`);
+    verifyFlatSkillsLayout(path.join(fakeHome, ".cursor", "skills"), hasTypst);
+  });
+
+  it("deploys workspace targets for all five agents and Antigravity flat mode", () => {
+    const workspace = makeTempDir("installer-workspace-");
+
+    const res = runner([agentFlag, "all", scopeFlag, "workspace", workspaceFlag, formatPath(workspace)]);
+    assert.equal(res.status, 0, `${label} workspace failed: ${res.stdout}\n${res.stderr}`);
+
+    verifyPluginLayout(path.join(workspace, ".agents", "plugins", "resume-builder"), hasTypst);
+    verifyFlatSkillsLayout(path.join(workspace, ".claude", "skills"), hasTypst);
+    verifyFlatSkillsLayout(path.join(workspace, ".cursor", "skills"), hasTypst);
+    verifyFlatSkillsLayout(path.join(workspace, ".agents", "skills"), hasTypst);
+    verifyFlatSkillsLayout(path.join(workspace, ".gemini", "skills"), hasTypst);
+
+    const agyFlatWorkspace = makeTempDir("installer-agy-flat-");
+    const flatRes = runner([
+      agentFlag,
+      "antigravity",
+      scopeFlag,
+      "workspace",
+      workspaceFlag,
+      formatPath(agyFlatWorkspace),
+      flatFlag,
+    ]);
+    assert.equal(flatRes.status, 0, `${label} flat mode failed: ${flatRes.stdout}\n${flatRes.stderr}`);
+    verifyFlatSkillsLayout(path.join(agyFlatWorkspace, ".agents", "skills"), hasTypst);
+  });
+
+  it("rejects unknown agent or invalid scope cleanly and supports help flag", () => {
+    const helpRes = runner([helpFlag]);
+    assert.equal(helpRes.status, 0);
+    assert.match(helpRes.stdout, /Usage:/);
+
+    const badAgent = runner([agentFlag, "unknown-agent"]);
+    assert.notEqual(badAgent.status, 0);
+    assert.match(badAgent.stderr, /Unsupported agent/);
+
+    const badScope = runner([agentFlag, "cursor", scopeFlag, "invalid"]);
+    assert.notEqual(badScope.status, 0);
+    assert.match(badScope.stderr, new RegExp(`Invalid ${scopeFlag}`));
+  });
 }
 
 describe("Whole-suite cross-OS installers", () => {
@@ -284,70 +309,22 @@ describe("Whole-suite cross-OS installers", () => {
   const hasTypst = isTypstOnPath();
 
   describe("PowerShell installer (install.ps1)", { skip: !psBin && "PowerShell not available" }, () => {
-    it("deploys global targets for all five agents into isolated fake home without symlinks or collisions", () => {
-      const fakeHome = makeTempDir("ps-home-");
-
-      // Pre-populate an unrelated sibling skill to verify non-destructive install
-      const unrelatedDir = path.join(fakeHome, ".cursor", "skills", "unrelated-skill");
-      fs.mkdirSync(unrelatedDir, { recursive: true });
-      fs.writeFileSync(path.join(unrelatedDir, "SKILL.md"), "---\nname: unrelated-skill\n---\n", "utf8");
-
-      const res = runPowerShellInstaller(psBin, ["-Agent", "all", "-Scope", "global", "-HomeDir", fakeHome]);
-      assert.equal(res.status, 0, `install.ps1 failed: ${res.stdout}\n${res.stderr}`);
-
-      verifyPluginLayout(path.join(fakeHome, ".gemini", "config", "plugins", "resume-builder"), hasTypst);
-      verifyFlatSkillsLayout(path.join(fakeHome, ".claude", "skills"), hasTypst, { verifyRender: true });
-      verifyFlatSkillsLayout(path.join(fakeHome, ".cursor", "skills"), hasTypst);
-      verifyFlatSkillsLayout(path.join(fakeHome, ".agents", "skills"), hasTypst);
-      verifyFlatSkillsLayout(path.join(fakeHome, ".gemini", "skills"), hasTypst);
-
-      // Unrelated sibling skill survived untouched
-      assert.equal(fs.existsSync(path.join(unrelatedDir, "SKILL.md")), true);
-
-      // Idempotent re-install succeeds cleanly
-      const rerun = runPowerShellInstaller(psBin, ["-Agent", "cursor", "-Scope", "global", "-HomeDir", fakeHome]);
-      assert.equal(rerun.status, 0, `install.ps1 rerun failed: ${rerun.stdout}\n${rerun.stderr}`);
-      verifyFlatSkillsLayout(path.join(fakeHome, ".cursor", "skills"), hasTypst);
-    });
-
-    it("deploys workspace targets for all five agents and Antigravity -Flat mode", () => {
-      const workspace = makeTempDir("ps-workspace-");
-
-      const res = runPowerShellInstaller(psBin, ["-Agent", "all", "-Scope", "workspace", "-Workspace", workspace]);
-      assert.equal(res.status, 0, `install.ps1 workspace failed: ${res.stdout}\n${res.stderr}`);
-
-      verifyPluginLayout(path.join(workspace, ".agents", "plugins", "resume-builder"), hasTypst);
-      verifyFlatSkillsLayout(path.join(workspace, ".claude", "skills"), hasTypst);
-      verifyFlatSkillsLayout(path.join(workspace, ".cursor", "skills"), hasTypst);
-      verifyFlatSkillsLayout(path.join(workspace, ".agents", "skills"), hasTypst);
-      verifyFlatSkillsLayout(path.join(workspace, ".gemini", "skills"), hasTypst);
-
-      const agyFlatWorkspace = makeTempDir("ps-agy-flat-");
-      const flatRes = runPowerShellInstaller(psBin, [
-        "-Agent",
-        "antigravity",
-        "-Scope",
-        "workspace",
-        "-Workspace",
-        agyFlatWorkspace,
-        "-Flat",
-      ]);
-      assert.equal(flatRes.status, 0, `install.ps1 -Flat failed: ${flatRes.stdout}\n${flatRes.stderr}`);
-      verifyFlatSkillsLayout(path.join(agyFlatWorkspace, ".agents", "skills"), hasTypst, { verifyRender: true });
-    });
-
-    it("rejects unknown agent or invalid scope cleanly and supports -Help", () => {
-      const helpRes = runPowerShellInstaller(psBin, ["-Help"]);
-      assert.equal(helpRes.status, 0);
-      assert.match(helpRes.stdout, /Usage:/);
-
-      const badAgent = runPowerShellInstaller(psBin, ["-Agent", "unknown-agent"]);
-      assert.notEqual(badAgent.status, 0);
-      assert.match(badAgent.stderr, /Unsupported agent/);
-
-      const badScope = runPowerShellInstaller(psBin, ["-Agent", "cursor", "-Scope", "invalid"]);
-      assert.notEqual(badScope.status, 0);
-      assert.match(badScope.stderr, /Invalid -Scope/);
+    defineInstallerParitySuite({
+      label: "install.ps1",
+      runner: (args) =>
+        spawnSync(psBin, ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", PS_INSTALLER, ...args], {
+          cwd: REPO_ROOT,
+          encoding: "utf8",
+          windowsHide: true,
+        }),
+      formatPath: (p) => p,
+      helpFlag: "-Help",
+      scopeFlag: "-Scope",
+      agentFlag: "-Agent",
+      homeFlag: "-HomeDir",
+      workspaceFlag: "-Workspace",
+      flatFlag: "-Flat",
+      hasTypst,
     });
   });
 
@@ -357,74 +334,22 @@ describe("Whole-suite cross-OS installers", () => {
       assert.equal(content.includes("\r"), false, "install.sh must use LF line endings only");
     });
 
-    it("deploys global targets for all five agents into isolated fake home without symlinks or collisions", () => {
-      const fakeHome = makeTempDir("sh-home-");
-
-      const unrelatedDir = path.join(fakeHome, ".agents", "skills", "unrelated-skill");
-      fs.mkdirSync(unrelatedDir, { recursive: true });
-      fs.writeFileSync(path.join(unrelatedDir, "SKILL.md"), "---\nname: unrelated-skill\n---\n", "utf8");
-
-      const res = runPosixInstaller(shBin, ["--agent", "all", "--scope", "global", "--home", toPosixPath(fakeHome)]);
-      assert.equal(res.status, 0, `install.sh failed: ${res.stdout}\n${res.stderr}`);
-
-      verifyPluginLayout(path.join(fakeHome, ".gemini", "config", "plugins", "resume-builder"), hasTypst);
-      verifyFlatSkillsLayout(path.join(fakeHome, ".claude", "skills"), hasTypst, { verifyRender: true });
-      verifyFlatSkillsLayout(path.join(fakeHome, ".cursor", "skills"), hasTypst);
-      verifyFlatSkillsLayout(path.join(fakeHome, ".agents", "skills"), hasTypst);
-      verifyFlatSkillsLayout(path.join(fakeHome, ".gemini", "skills"), hasTypst);
-
-      assert.equal(fs.existsSync(path.join(unrelatedDir, "SKILL.md")), true);
-
-      const rerun = runPosixInstaller(shBin, ["--agent", "codex", "--scope", "global", "--home", toPosixPath(fakeHome)]);
-      assert.equal(rerun.status, 0, `install.sh rerun failed: ${rerun.stdout}\n${rerun.stderr}`);
-      verifyFlatSkillsLayout(path.join(fakeHome, ".agents", "skills"), hasTypst);
-    });
-
-    it("deploys workspace targets for all five agents and Antigravity --flat mode", () => {
-      const workspace = makeTempDir("sh-workspace-");
-
-      const res = runPosixInstaller(shBin, [
-        "--agent",
-        "all",
-        "--scope",
-        "workspace",
-        "--workspace",
-        toPosixPath(workspace),
-      ]);
-      assert.equal(res.status, 0, `install.sh workspace failed: ${res.stdout}\n${res.stderr}`);
-
-      verifyPluginLayout(path.join(workspace, ".agents", "plugins", "resume-builder"), hasTypst);
-      verifyFlatSkillsLayout(path.join(workspace, ".claude", "skills"), hasTypst);
-      verifyFlatSkillsLayout(path.join(workspace, ".cursor", "skills"), hasTypst);
-      verifyFlatSkillsLayout(path.join(workspace, ".agents", "skills"), hasTypst);
-      verifyFlatSkillsLayout(path.join(workspace, ".gemini", "skills"), hasTypst);
-
-      const agyFlatWorkspace = makeTempDir("sh-agy-flat-");
-      const flatRes = runPosixInstaller(shBin, [
-        "--agent",
-        "antigravity",
-        "--scope",
-        "workspace",
-        "--workspace",
-        toPosixPath(agyFlatWorkspace),
-        "--flat",
-      ]);
-      assert.equal(flatRes.status, 0, `install.sh --flat failed: ${flatRes.stdout}\n${flatRes.stderr}`);
-      verifyFlatSkillsLayout(path.join(agyFlatWorkspace, ".agents", "skills"), hasTypst, { verifyRender: true });
-    });
-
-    it("rejects unknown agent or invalid scope cleanly and supports --help", () => {
-      const helpRes = runPosixInstaller(shBin, ["--help"]);
-      assert.equal(helpRes.status, 0);
-      assert.match(helpRes.stdout, /Usage:/);
-
-      const badAgent = runPosixInstaller(shBin, ["--agent", "unknown-agent"]);
-      assert.notEqual(badAgent.status, 0);
-      assert.match(badAgent.stderr, /Unsupported agent/);
-
-      const badScope = runPosixInstaller(shBin, ["--agent", "cursor", "--scope", "invalid"]);
-      assert.notEqual(badScope.status, 0);
-      assert.match(badScope.stderr, /Invalid --scope/);
+    defineInstallerParitySuite({
+      label: "install.sh",
+      runner: (args) =>
+        spawnSync(shBin, [toPosixPath(SH_INSTALLER), ...args], {
+          cwd: REPO_ROOT,
+          encoding: "utf8",
+          windowsHide: true,
+        }),
+      formatPath: toPosixPath,
+      helpFlag: "--help",
+      scopeFlag: "--scope",
+      agentFlag: "--agent",
+      homeFlag: "--home",
+      workspaceFlag: "--workspace",
+      flatFlag: "--flat",
+      hasTypst,
     });
   });
 });

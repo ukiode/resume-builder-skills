@@ -39,52 +39,55 @@ err() {
   exit 1
 }
 
+append_agent() {
+  if [ -n "$AGENTS_RAW" ]; then
+    AGENTS_RAW="$AGENTS_RAW,$1"
+  else
+    AGENTS_RAW="$1"
+  fi
+}
+
+require_arg_value() {
+  [ "$#" -ge 2 ] || err "Missing value for $1."
+}
+
 while [ "$#" -gt 0 ]; do
   case "$1" in
-    --agent)
-      [ "$#" -ge 2 ] || err "Missing value for --agent."
-      if [ -n "$AGENTS_RAW" ]; then
-        AGENTS_RAW="$AGENTS_RAW,$2"
-      else
-        AGENTS_RAW="$2"
-      fi
-      shift 2
-      ;;
     --agent=*)
-      val=${1#--agent=}
-      if [ -n "$AGENTS_RAW" ]; then
-        AGENTS_RAW="$AGENTS_RAW,$val"
-      else
-        AGENTS_RAW="$val"
-      fi
+      append_agent "${1#--agent=}"
       shift
       ;;
-    --scope)
-      [ "$#" -ge 2 ] || err "Missing value for --scope."
-      SCOPE=$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')
+    --agent)
+      require_arg_value "$@"
+      append_agent "$2"
       shift 2
       ;;
     --scope=*)
       SCOPE=$(printf '%s' "${1#--scope=}" | tr '[:upper:]' '[:lower:]')
       shift
       ;;
-    --workspace)
-      [ "$#" -ge 2 ] || err "Missing value for --workspace."
-      WORKSPACE_DIR="$2"
+    --scope)
+      require_arg_value "$@"
+      SCOPE=$(printf '%s' "$2" | tr '[:upper:]' '[:lower:]')
       shift 2
       ;;
     --workspace=*)
       WORKSPACE_DIR="${1#--workspace=}"
       shift
       ;;
-    --home)
-      [ "$#" -ge 2 ] || err "Missing value for --home."
-      HOME_OVERRIDE="$2"
+    --workspace)
+      require_arg_value "$@"
+      WORKSPACE_DIR="$2"
       shift 2
       ;;
     --home=*)
       HOME_OVERRIDE="${1#--home=}"
       shift
+      ;;
+    --home)
+      require_arg_value "$@"
+      HOME_OVERRIDE="$2"
+      shift 2
       ;;
     --flat)
       FLAT_MODE=1
@@ -110,23 +113,39 @@ esac
   err "Specify at least one --agent (e.g., --agent antigravity,claude or --agent all)."
 }
 
+# Single source of truth for skill-to-asset mapping: name|comma-schemas|include-render
+SKILL_SPECS="
+resume-builder-interview|database-schema.md|0
+resume-builder-match|match-brief-schema.md|0
+resume-builder-build|resume-schema.md,match-brief-schema.md|1
+"
+
 assert_suite_assets() {
   for rel in \
     "plugin.json" \
     ".claude-plugin/plugin.json" \
     "LICENSE" \
     "README.md" \
-    "schema/database-schema.md" \
-    "schema/match-brief-schema.md" \
-    "schema/resume-schema.md" \
     "scripts/render-resume.mjs" \
     "templates/resume.typ" \
     "templates/fonts/OFL.txt" \
-    "skills/resume-builder-interview/SKILL.md" \
-    "skills/resume-builder-match/SKILL.md" \
-    "skills/resume-builder-build/SKILL.md"
+    "templates/fonts/PublicSans-Variable.ttf" \
+    "templates/fonts/PublicSans-Italic-Variable.ttf"
   do
     [ -e "$SCRIPT_DIR/$rel" ] || err "Missing required suite asset: $SCRIPT_DIR/$rel"
+  done
+
+  for entry in $SKILL_SPECS; do
+    skill_name=${entry%%|*}
+    rest=${entry#*|}
+    schemas=${rest%|*}
+    [ -e "$SCRIPT_DIR/skills/$skill_name/SKILL.md" ] || err "Missing required suite asset: $SCRIPT_DIR/skills/$skill_name/SKILL.md"
+    old_ifs=$IFS
+    IFS=','
+    for schema_file in $schemas; do
+      [ -e "$SCRIPT_DIR/schema/$schema_file" ] || err "Missing required suite asset: $SCRIPT_DIR/schema/$schema_file"
+    done
+    IFS=$old_ifs
   done
 }
 
@@ -160,42 +179,43 @@ install_plugin_bundle() {
   else
     legacy_base="$EFFECTIVE_WORKSPACE/.agents/skills"
   fi
-  for s in resume-builder-interview resume-builder-match resume-builder-build; do
+  for entry in $SKILL_SPECS; do
+    s=${entry%%|*}
     if [ -e "$legacy_base/$s" ]; then
       printf 'Note: Legacy flat skill folder exists at %s; remove it if you want only the plugin bundle active.\n' "$legacy_base/$s"
     fi
   done
 }
 
-install_single_flat_skill() {
-  skills_root="$1"
-  skill_name="$2"
-  schemas="$3"
-  include_render="$4"
-
-  skill_dest="$skills_root/$skill_name"
-  reset_dir "$skill_dest"
-  copy_dir_contents "$SCRIPT_DIR/skills/$skill_name" "$skill_dest"
-
-  mkdir -p -- "$skill_dest/schema"
-  for schema_file in $schemas; do
-    cp -- "$SCRIPT_DIR/schema/$schema_file" "$skill_dest/schema/$schema_file"
-  done
-
-  if [ "$include_render" = "1" ]; then
-    copy_dir_contents "$SCRIPT_DIR/scripts" "$skill_dest/scripts"
-    copy_dir_contents "$SCRIPT_DIR/templates" "$skill_dest/templates"
-  fi
-
-  printf 'Installed skill %s -> %s\n' "$skill_name" "$skill_dest"
-}
-
 install_flat_skills() {
   skills_root="$1"
   mkdir -p -- "$skills_root"
-  install_single_flat_skill "$skills_root" "resume-builder-interview" "database-schema.md" "0"
-  install_single_flat_skill "$skills_root" "resume-builder-match" "match-brief-schema.md" "0"
-  install_single_flat_skill "$skills_root" "resume-builder-build" "resume-schema.md match-brief-schema.md" "1"
+
+  for entry in $SKILL_SPECS; do
+    skill_name=${entry%%|*}
+    rest=${entry#*|}
+    schemas=${rest%|*}
+    include_render=${rest##*|}
+
+    skill_dest="$skills_root/$skill_name"
+    reset_dir "$skill_dest"
+    copy_dir_contents "$SCRIPT_DIR/skills/$skill_name" "$skill_dest"
+
+    mkdir -p -- "$skill_dest/schema"
+    old_ifs=$IFS
+    IFS=','
+    for schema_file in $schemas; do
+      cp -- "$SCRIPT_DIR/schema/$schema_file" "$skill_dest/schema/$schema_file"
+    done
+    IFS=$old_ifs
+
+    if [ "$include_render" = "1" ]; then
+      copy_dir_contents "$SCRIPT_DIR/scripts" "$skill_dest/scripts"
+      copy_dir_contents "$SCRIPT_DIR/templates" "$skill_dest/templates"
+    fi
+
+    printf 'Installed skill %s -> %s\n' "$skill_name" "$skill_dest"
+  done
 }
 
 normalize_agents() {
