@@ -238,4 +238,109 @@ describe("Unified repository layout contracts", () => {
       `Found broken relative links:\n${JSON.stringify(broken, null, 2)}`
     );
   });
+
+  it("validates Antigravity and Claude Code native plugin manifests and exposed skills", () => {
+    const expectedSkills = [
+      "resume-builder-interview",
+      "resume-builder-match",
+      "resume-builder-build",
+    ];
+    const allowedAntigravityKeys = new Set([
+      "name",
+      "displayName",
+      "version",
+      "description",
+      "logo",
+      "suggestedPrompts",
+      "author",
+      "homepage",
+      "repository",
+      "disabled",
+    ]);
+
+    // 1. Antigravity plugin.json at suite root
+    const agyManifestPath = path.join(REPO_ROOT, "plugin.json");
+    assert.equal(fs.existsSync(agyManifestPath), true, "Missing root plugin.json");
+    const agyManifest = JSON.parse(fs.readFileSync(agyManifestPath, "utf8"));
+    assert.equal(agyManifest.name, "resume-builder");
+    assert.match(agyManifest.version, /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
+    assert.equal(typeof agyManifest.description, "string");
+    assert.ok(agyManifest.description.trim().length > 0);
+
+    for (const key of Object.keys(agyManifest)) {
+      assert.ok(
+        allowedAntigravityKeys.has(key),
+        `Unexpected top-level field "${key}" in plugin.json`
+      );
+    }
+
+    if (agyManifest.logo) {
+      assert.ok(!path.isAbsolute(agyManifest.logo), "plugin.json logo must be relative");
+      assert.equal(
+        fs.existsSync(path.resolve(REPO_ROOT, agyManifest.logo)),
+        true,
+        `plugin.json logo path missing: ${agyManifest.logo}`
+      );
+    }
+
+    for (const skillName of expectedSkills) {
+      assert.equal(
+        fs.existsSync(path.join(REPO_ROOT, "skills", skillName, "SKILL.md")),
+        true,
+        `Antigravity plugin layout missing skills/${skillName}/SKILL.md`
+      );
+    }
+
+    // 2. Claude Code .claude-plugin/plugin.json at suite root
+    const claudeManifestPath = path.join(REPO_ROOT, ".claude-plugin", "plugin.json");
+    assert.equal(
+      fs.existsSync(claudeManifestPath),
+      true,
+      "Missing .claude-plugin/plugin.json"
+    );
+    const claudeManifest = JSON.parse(fs.readFileSync(claudeManifestPath, "utf8"));
+    assert.equal(claudeManifest.name, "resume-builder");
+    assert.match(claudeManifest.version, /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/);
+    assert.equal(typeof claudeManifest.description, "string");
+    assert.ok(claudeManifest.description.trim().length > 0);
+
+    const skillsEntries = Array.isArray(claudeManifest.skills)
+      ? claudeManifest.skills
+      : claudeManifest.skills
+        ? [claudeManifest.skills]
+        : ["./skills"];
+
+    const discoveredSkills = new Set();
+    for (const relSkillRoot of skillsEntries) {
+      assert.equal(
+        relSkillRoot.startsWith("./"),
+        true,
+        `Claude plugin skills path must start with "./": ${relSkillRoot}`
+      );
+      const resolvedRoot = path.resolve(REPO_ROOT, relSkillRoot);
+      assert.ok(
+        resolvedRoot === REPO_ROOT || resolvedRoot.startsWith(REPO_ROOT + path.sep),
+        `Claude plugin skills path escapes suite root: ${relSkillRoot}`
+      );
+      assert.equal(
+        fs.existsSync(resolvedRoot),
+        true,
+        `Claude plugin skills path does not exist: ${relSkillRoot}`
+      );
+
+      for (const entry of fs.readdirSync(resolvedRoot, { withFileTypes: true })) {
+        if (!entry.isDirectory()) continue;
+        if (fs.existsSync(path.join(resolvedRoot, entry.name, "SKILL.md"))) {
+          discoveredSkills.add(entry.name);
+        }
+      }
+    }
+
+    for (const skillName of expectedSkills) {
+      assert.ok(
+        discoveredSkills.has(skillName),
+        `Claude Code plugin manifest does not expose skill "${skillName}"`
+      );
+    }
+  });
 });

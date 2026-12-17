@@ -1,0 +1,17 @@
+{
+  "name": "resume-builder",
+  "displayName": "Resume Builder",
+  "version": "0.2.0",
+  "description": "Build a truthful Experience Database, evaluate Job Descriptions with qualitative Match Briefs, and compile ATS-safe Tailored and Baseline Resumes via Typst.",
+  "author": {
+    "name": "ukiode",
+    "url": "https://github.com/ukiode"
+  },
+  "homepage": "https://github.com/ukiode/resume-builder-skills",
+  "repository": "https://github.com/ukiode/resume-builder-skills",
+  "suggestedPrompts": [
+    "Help me initialize or update my personal Experience Database",
+    "Evaluate this Job Description against my Experience Database and draft a Match Brief",
+    "Build a 1-page Tailored Resume or Baseline Resume PDF from my Experience Database"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "resume-builder",
+  "version": "0.2.0",
+  "description": "Build a truthful Experience Database, evaluate Job Descriptions with qualitative Match Briefs, and compile ATS-safe Tailored and Baseline Resumes via Typst.",
+  "author": {
+    "name": "ukiode",
+    "url": "https://github.com/ukiode"
+  },
+  "homepage": "https://github.com/ukiode/resume-builder-skills",
+  "repository": "https://github.com/ukiode/resume-builder-skills",
+  "license": "MIT",
+  "keywords": [
+    "resume",
+    "career",
+    "experience-database",
+    "job-matching",
+    "typst",
+    "ats"
+  ],
+  "skills": "./skills"
+}
