@@ -84,7 +84,7 @@ Use [`install.sh`](install.sh) (macOS / Linux) or [`install.ps1`](install.ps1) (
 ./install.sh --agent cursor
 
 # Install into a specific project workspace instead of global user config
-./install.sh --agent claude --scope workspace --workspace /path/to/your-career-repo
+./install.sh --agent claude --scope workspace --workspace /path/to/your-experience-db
 
 # Install Antigravity as flat skill directories instead of a plugin bundle
 ./install.sh --agent antigravity --flat
@@ -100,7 +100,7 @@ Use [`install.sh`](install.sh) (macOS / Linux) or [`install.ps1`](install.ps1) (
 .\install.ps1 -Agent antigravity
 
 # Install into a specific project workspace instead of global user config
-.\install.ps1 -Agent claude -Scope workspace -Workspace C:\path\to\your-career-repo
+.\install.ps1 -Agent claude -Scope workspace -Workspace C:\path\to\your-experience-db
 
 # Install Antigravity as flat skill directories instead of a plugin bundle
 .\install.ps1 -Agent antigravity -Flat

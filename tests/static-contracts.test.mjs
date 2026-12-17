@@ -389,6 +389,35 @@ function collectSampleEntryIds(sampleRoot) {
   return ids;
 }
 
+function assertValidResumeBundle({ dir, slug, expectedType, validEntryIds, expectedPageTarget }) {
+  for (const reqFile of ["resume.md", "resume.pdf"]) {
+    const fullPath = path.join(dir, reqFile);
+    assert.equal(fs.existsSync(fullPath), true, `Missing ${reqFile} in ${slug}`);
+    assert.ok(fs.statSync(fullPath).size > 0, `Empty ${reqFile} in ${slug}`);
+  }
+
+  const resumeContent = fs.readFileSync(path.join(dir, "resume.md"), "utf8");
+  const resumeFm = parseFrontmatter(resumeContent);
+  assert.equal(resumeFm?.type, expectedType, `Expected type: ${expectedType} in ${slug}/resume.md`);
+
+  if (expectedPageTarget !== undefined) {
+    assert.equal(
+      Number(resumeFm?.page_target),
+      expectedPageTarget,
+      `Expected page_target: ${expectedPageTarget} in ${slug}/resume.md`
+    );
+  }
+
+  const resumeEntries = parseFrontmatterList(resumeContent, "source_entries");
+  assert.ok(Array.isArray(resumeEntries) && resumeEntries.length > 0, `Expected non-empty source_entries in ${slug}/resume.md`);
+  for (const entryId of resumeEntries) {
+    assert.ok(validEntryIds.has(entryId), `Unresolved ${expectedType} source_entries ID: ${entryId}`);
+  }
+
+  const pdfHeader = fs.readFileSync(path.join(dir, "resume.pdf")).subarray(0, 5).toString("ascii");
+  assert.equal(pdfHeader, "%PDF-", `Invalid PDF header in ${slug}/resume.pdf`);
+}
+
 describe("Jordan Alvarez v2 sample database contracts", () => {
   const sampleRoot = path.join(REPO_ROOT, "examples", "experience-db");
 
@@ -411,7 +440,7 @@ describe("Jordan Alvarez v2 sample database contracts", () => {
       assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, `Application slug must be kebab-case: ${slug}`);
       const appDir = path.join(appsDir, slug);
 
-      for (const reqFile of ["job-description.md", "match-brief.md", "resume.md", "resume.pdf"]) {
+      for (const reqFile of ["job-description.md", "match-brief.md"]) {
         const fullPath = path.join(appDir, reqFile);
         assert.equal(fs.existsSync(fullPath), true, `Missing ${reqFile} in sample application ${slug}`);
         assert.ok(fs.statSync(fullPath).size > 0, `Empty ${reqFile} in sample application ${slug}`);
@@ -439,19 +468,13 @@ describe("Jordan Alvarez v2 sample database contracts", () => {
         assert.ok(validEntryIds.has(citedId), `Unresolved Match Brief body citation: ${citedId}`);
       }
 
-      const resumeContent = fs.readFileSync(path.join(appDir, "resume.md"), "utf8");
-      const resumeFm = parseFrontmatter(resumeContent);
-      assert.equal(resumeFm?.type, "tailored-resume", `Expected type: tailored-resume in ${slug}/resume.md`);
-      assert.equal(resumeFm?.page_target, "1", `Expected page_target: 1 in ${slug}/resume.md`);
-
-      const resumeEntries = parseFrontmatterList(resumeContent, "source_entries");
-      assert.ok(Array.isArray(resumeEntries) && resumeEntries.length > 0, `Expected non-empty source_entries in ${slug}/resume.md`);
-      for (const entryId of resumeEntries) {
-        assert.ok(validEntryIds.has(entryId), `Unresolved Tailored Resume source_entries ID: ${entryId}`);
-      }
-
-      const pdfHeader = fs.readFileSync(path.join(appDir, "resume.pdf")).subarray(0, 5).toString("ascii");
-      assert.equal(pdfHeader, "%PDF-", `Invalid PDF header in ${slug}/resume.pdf`);
+      assertValidResumeBundle({
+        dir: appDir,
+        slug,
+        expectedType: "tailored-resume",
+        validEntryIds,
+        expectedPageTarget: 1,
+      });
     }
   });
 
@@ -469,26 +492,12 @@ describe("Jordan Alvarez v2 sample database contracts", () => {
 
     for (const slug of baselineSlugs) {
       assert.match(slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/, `Baseline slug must be kebab-case: ${slug}`);
-      const baseDir = path.join(resumesDir, slug);
-
-      for (const reqFile of ["resume.md", "resume.pdf"]) {
-        const fullPath = path.join(baseDir, reqFile);
-        assert.equal(fs.existsSync(fullPath), true, `Missing ${reqFile} in sample baseline ${slug}`);
-        assert.ok(fs.statSync(fullPath).size > 0, `Empty ${reqFile} in sample baseline ${slug}`);
-      }
-
-      const resumeContent = fs.readFileSync(path.join(baseDir, "resume.md"), "utf8");
-      const resumeFm = parseFrontmatter(resumeContent);
-      assert.equal(resumeFm?.type, "baseline-resume", `Expected type: baseline-resume in ${slug}/resume.md`);
-
-      const resumeEntries = parseFrontmatterList(resumeContent, "source_entries");
-      assert.ok(Array.isArray(resumeEntries) && resumeEntries.length > 0, `Expected non-empty source_entries in ${slug}/resume.md`);
-      for (const entryId of resumeEntries) {
-        assert.ok(validEntryIds.has(entryId), `Unresolved Baseline Resume source_entries ID: ${entryId}`);
-      }
-
-      const pdfHeader = fs.readFileSync(path.join(baseDir, "resume.pdf")).subarray(0, 5).toString("ascii");
-      assert.equal(pdfHeader, "%PDF-", `Invalid PDF header in ${slug}/resume.pdf`);
+      assertValidResumeBundle({
+        dir: path.join(resumesDir, slug),
+        slug,
+        expectedType: "baseline-resume",
+        validEntryIds,
+      });
     }
   });
 });
